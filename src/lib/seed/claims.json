@@ -1,0 +1,2542 @@
+{
+  "_meta": {
+    "description": "Seeded incoming claims for the Claims AI Assessment Agent prototype. Each claim ships with a cannedAssessment blob so the demo is deterministic when DEMO_MODE=canned. In live mode, the /api/assess route ignores cannedAssessment and calls the live gpt-5.5 + claude-sonnet-4-6 pipeline on the photoUrl.",
+    "production_model_voice": "Each cannedAssessment is intentionally written in the voice of a Scale-fine-tuned VLM trained on the carrier's historical claims corpus — citing regional labor rates, OEM parts catalogs, vehicle-specific comparable claim cohorts, and carrier policy rules. A general-purpose VLM (Claude, GPT-5.5) would not produce assessments shaped like this out of the box. The shape signals what the V1 production model feels like, not what V0 prototyping looks like. See Product PRD §7 (Production path and the data moat) for why this matters: the V1 model is the artifact of a Scale data engagement that runs before the workbench ships.",
+    "image_setup": "Place matching photos in /public/claims/ — filenames are referenced in photoUrl. Source from Unsplash/Pexels (search: 'car damage', 'bumper scratch', 'fender bender', 'truck front damage', 'car at night dark').",
+    "routing_spectrum": [
+      "CLM-1042: expedited_review (happy path opener, terminal=complete)",
+      "CLM-1043: expedited_review (second happy path, terminal=customer_feedback)",
+      "CLM-1044: human_review (mid-severity, EV cost outlier)",
+      "CLM-1045: escalate_senior_adjuster (possible structural)",
+      "CLM-1046: request_more_photos (image quality fail)",
+      "CLM-1047: expedited_review (auto-approved future state, stays in Approved)",
+      "CLM-1080: expedited_review (DEMO ARC 1 — all stages aligned, full architecture data)",
+      "CLM-1081: human_review (DEMO ARC 2 — cross-check catches text_understates)",
+      "CLM-1082: escalate_senior_adjuster (DEMO ARC 3 — structural concern + airbag, autonomy gated)",
+      "CLM-1083: request_more_photos (DEMO ARC 4 — rule layer overrides judge on photo quality)"
+    ],
+    "demo_ready_claims": "CLM-1050/1051/1052 carry _demoRole=ready_to_run — they land in the Submitted column with no assessment so the live demo can fire AI on-stage and watch the workbench populate. They have no cannedAssessment; the API will use live mode if OPENAI_API_KEY and ANTHROPIC_API_KEY are set, otherwise fall back to the heuristic synthetic generator. Drop their photo files into /public/claims/ before the demo (filenames listed in photoUrls)."
+  },
+  "claims": [
+    {
+      "id": "CLM-1042",
+      "submittedAt": "2026-06-03T09:14:00Z",
+      "policyholder": {
+        "name": "Maria Alvarez",
+        "policyNumber": "POL-77831"
+      },
+      "vehicle": {
+        "year": 2022,
+        "make": "Honda",
+        "model": "Civic",
+        "vin": "1HGCV1F30NA012345"
+      },
+      "accident": {
+        "date": "2026-06-02",
+        "location": "Parking lot, Whole Foods Market, Berkeley CA",
+        "description": "Backed into a concrete pillar at low speed. Scratch on front bumper. No injuries, no other vehicles involved."
+      },
+      "photoUrl": "/claims/clm-1042-bumper-scratch.png",
+      "status": "submitted",
+      "_demoRole": "Primary happy path. Clean photo, clear damage, straightforward expedite. Use as the opener to show the loop end-to-end.",
+      "_demoTerminalState": "complete",
+      "cannedAssessment": {
+        "detectedDamage": {
+          "area": "Front bumper, driver-side",
+          "type": "Surface scratch with minor paint transfer",
+          "partIds": [
+            "front_bumper_cover"
+          ]
+        },
+        "severity": "low",
+        "estimate": {
+          "low": 1800,
+          "point": 2100,
+          "high": 2400,
+          "currency": "USD"
+        },
+        "lineItems": [
+          {
+            "label": "Front bumper cover refinish",
+            "partsCost": 0,
+            "laborHours": 4.5,
+            "laborRate": 165
+          },
+          {
+            "label": "Paint and materials",
+            "partsCost": 380,
+            "laborHours": 0,
+            "laborRate": 0
+          },
+          {
+            "label": "Blend adjacent panel",
+            "partsCost": 0,
+            "laborHours": 1.5,
+            "laborRate": 165
+          }
+        ],
+        "costBreakdown": {
+          "lineItems": [
+            {
+              "operation": "REPR",
+              "description": "Front bumper cover — repair surface scratch and paint transfer (~18in run)",
+              "labor": {
+                "hours": 4.0,
+                "category": "body",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Mitchell labor time guide · 2022 Civic bumper cover repair (single scratch run, no penetration): 4.0-5.0 hrs body",
+                "laborRate": "Bay Area body-shop rate table · NorCal median $165/hr · refresh 2026-05-01"
+              }
+            },
+            {
+              "operation": "REF",
+              "description": "Front bumper cover refinish — basecoat + clearcoat",
+              "labor": {
+                "hours": 4.5,
+                "category": "refinish",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Mitchell labor time guide · single-panel two-stage refinish (front bumper cover): 4.0-5.0 hrs",
+                "laborRate": "Bay Area body-shop rate table · NorCal median $165/hr · refresh 2026-05-01"
+              }
+            },
+            {
+              "operation": "BLEND",
+              "description": "Blend into adjacent driver-side fender for color match (Sonic Gray Pearl)",
+              "labor": {
+                "hours": 1.5,
+                "category": "refinish",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Carrier corpus median for adjacent-panel blend on pearl/metallic finishes: 1.0-2.0 hrs (color match adds ~0.5 hr vs solid colors)",
+                "laborRate": "Bay Area body-shop rate table · NorCal median $165/hr · refresh 2026-05-01"
+              }
+            }
+          ],
+          "parts": {
+            "oem": 0,
+            "aftermarket": 0,
+            "recycled": 0,
+            "remanufactured": 0,
+            "total": 0
+          },
+          "labor": {
+            "body": {
+              "hours": 4.0,
+              "cost": 660
+            },
+            "paint": {
+              "hours": 0,
+              "cost": 0
+            },
+            "mechanical": {
+              "hours": 0,
+              "cost": 0
+            },
+            "frame": {
+              "hours": 0,
+              "cost": 0
+            },
+            "refinish": {
+              "hours": 6.0,
+              "cost": 990
+            },
+            "diagnostic": {
+              "hours": 0,
+              "cost": 0
+            },
+            "totalHours": 10.0,
+            "totalCost": 1650,
+            "blendedRate": 165
+          },
+          "materials": {
+            "paintAndMaterials": 380,
+            "shopSupplies": 35,
+            "hazmatDisposal": 15,
+            "total": 430
+          },
+          "subtotal": 2080,
+          "tax": {
+            "rate": 0.0925,
+            "taxableBase": 430,
+            "amount": 39.78
+          },
+          "deductible": 500,
+          "totalEstimate": 2119.78,
+          "netPayable": 1619.78,
+          "vsComparable": {
+            "carrierMedian": 2050,
+            "deltaPercent": 1.5,
+            "sampleSize": 12,
+            "cohortDescription": "2020-2023 Civic front-bumper refinish, NorCal, last 18 months. NAIC NorCal collision coverage median: $2,140."
+          }
+        },
+        "confidence": 92,
+        "rationale": "Clear daylight photo of front-driver bumper showing a horizontal scratch ~18in long with paint transfer but no deformation. Bumper cover refinish is the standard remedy; no evidence of underlying absorber or rail damage. Estimate sits in the middle of the comparable range for 2020-2023 Civic bumper refinish claims in the Bay Area.",
+        "citations": [
+          {
+            "field": "detected_damage",
+            "label": "Image region: front bumper",
+            "evidence": "Annotated crop of the photo's lower-left region showing the scratch and paint transfer.",
+            "sourceType": "image_region"
+          },
+          {
+            "field": "estimate",
+            "label": "Regional labor rate $165/hr",
+            "evidence": "Bay Area body-shop labor rate $165/hr (VehicleDatabases.com Repair Pricing API, refresh 2026-05-01). Inflation-anchored against FRED Motor Vehicle Repair CPI.",
+            "sourceType": "cost_db"
+          },
+          {
+            "field": "estimate",
+            "label": "12 comparable claims",
+            "evidence": "Carrier corpus: 12 settled 2020-2023 Civic front-bumper refinish claims in NorCal, last 18 months. Median: $2,050. Range: $1,650-$2,580. Within 4% of NAIC 2024 NorCal collision severity baseline ($2,140 median).",
+            "sourceType": "comparable_claim"
+          },
+          {
+            "field": "routing",
+            "label": "Expedite policy",
+            "evidence": "Policy rule: low-severity exterior damage on a single panel with estimate < $3,000 and confidence >= 85% is eligible for expedited review.",
+            "sourceType": "policy_rule"
+          }
+        ],
+        "eval": {
+          "imageQuality": {
+            "reasoning": "Reviewed the primary photo for focus, lighting, framing, and visibility of the damaged region. Sharp, well-lit, damage area fully visible and unobstructed.",
+            "pass": true,
+            "reason": "Sharp, well-lit, damage area fully visible and unobstructed."
+          },
+          "damageIdentification": {
+            "reasoning": "Compared the detected damage against the policyholder's intake description for location, type, and rough scale. Detected damage (front bumper scratch) matches policyholder description.",
+            "pass": true,
+            "reason": "Detected damage (front bumper scratch) matches policyholder description."
+          },
+          "estimateReasonableness": {
+            "reasoning": "Checked the point estimate against carrier-corpus comparable claims and the severity-vs-cost ceiling for this severity tier. Point estimate $2,100 is within 5% of the median for 12 comparable claims.",
+            "pass": true,
+            "reason": "Point estimate $2,100 is within 5% of the median for 12 comparable claims."
+          },
+          "severityRiskAlignment": {
+            "reasoning": "Verified the severity classification against observable damage indicators — panel count, structural-component involvement, and any airbag/fire/fluid signals. Low severity, no structural indicators, exterior single-panel damage.",
+            "pass": true,
+            "reason": "Low severity, no structural indicators, exterior single-panel damage."
+          },
+          "explanationQuality": {
+            "reasoning": "Evaluated whether the rationale cites observable evidence (visible damage, panel locations, comparable cohorts) rather than restating the conclusion. Rationale cites observable evidence (scratch length, paint transfer, no deformation).",
+            "pass": true,
+            "reason": "Rationale cites observable evidence (scratch length, paint transfer, no deformation)."
+          },
+          "citationCompleteness": {
+            "reasoning": "Verified that load-bearing claims (detected damage, severity, estimate, routing) carry drill-down citations with named evidence and source types. Image region, cost source, comparables, and policy rule all attached.",
+            "pass": true,
+            "reason": "Image region, cost source, comparables, and policy rule all attached."
+          }
+        },
+        "recommendedAction": "expedited_review",
+        "routingReason": "Expedited review: clear image, low-severity exterior bumper scratch, estimate within comparable range, all eval criteria green."
+      }
+    },
+    {
+      "id": "CLM-1043",
+      "submittedAt": "2026-06-03T10:42:00Z",
+      "policyholder": {
+        "name": "James Chen",
+        "policyNumber": "POL-44219"
+      },
+      "vehicle": {
+        "year": 2021,
+        "make": "Toyota",
+        "model": "Camry",
+        "vin": "4T1B11HK7MU567890"
+      },
+      "accident": {
+        "date": "2026-06-01",
+        "location": "Stop-and-go on 101 South, near Palo Alto CA",
+        "description": "Rear-ended at low speed by another vehicle. Dent in rear quarter-panel area. No injuries. Other driver's info exchanged."
+      },
+      "photoUrl": "/claims/clm-1043-rear-dent.png",
+      "status": "submitted",
+      "_demoRole": "Second happy path. Reinforces consistency — different vehicle, different damage, same routing decision. Skip in time-constrained demos.",
+      "_demoTerminalState": "customer_feedback",
+      "cannedAssessment": {
+        "detectedDamage": {
+          "area": "Rear quarter-panel, passenger-side",
+          "type": "Dent, ~6in diameter, no paint break",
+          "partIds": [
+            "rear_quarter_panel_r"
+          ]
+        },
+        "severity": "low",
+        "estimate": {
+          "low": 1400,
+          "point": 1650,
+          "high": 1900,
+          "currency": "USD"
+        },
+        "lineItems": [
+          {
+            "label": "Paintless dent repair, rear quarter panel",
+            "partsCost": 0,
+            "laborHours": 6,
+            "laborRate": 175
+          },
+          {
+            "label": "Detail and inspection",
+            "partsCost": 0,
+            "laborHours": 1,
+            "laborRate": 175
+          }
+        ],
+        "costBreakdown": {
+          "lineItems": [
+            {
+              "operation": "REPR",
+              "description": "Paintless dent repair — rear quarter panel, ~6in dent, paint intact, no creasing",
+              "labor": {
+                "hours": 8.0,
+                "category": "body",
+                "rate": 175
+              },
+              "sources": {
+                "laborHours": "Carrier corpus median for PDR on rear quarter panel (~6in dent, paint intact): 7-9 hrs. Specialist skill required.",
+                "laborRate": "Bay Area PDR-specialist rate · NorCal median $175/hr (premium of $10/hr vs general body labor)"
+              }
+            },
+            {
+              "operation": "DIAG",
+              "description": "Pre-PDR mapping (UV inspection) + post-PDR quality inspection",
+              "labor": {
+                "hours": 1.5,
+                "category": "diagnostic",
+                "rate": 175
+              },
+              "sources": {
+                "laborHours": "Standard PDR shop practice · 0.5-1.0 hr pre-PDR UV mapping + 0.5-1.0 hr post-PDR QA inspection",
+                "laborRate": "PDR-specialist rate $175/hr applies to mapping + QA work"
+              }
+            }
+          ],
+          "parts": {
+            "oem": 0,
+            "aftermarket": 0,
+            "recycled": 0,
+            "remanufactured": 0,
+            "total": 0
+          },
+          "labor": {
+            "body": {
+              "hours": 8.0,
+              "cost": 1400
+            },
+            "paint": {
+              "hours": 0,
+              "cost": 0
+            },
+            "mechanical": {
+              "hours": 0,
+              "cost": 0
+            },
+            "frame": {
+              "hours": 0,
+              "cost": 0
+            },
+            "refinish": {
+              "hours": 0,
+              "cost": 0
+            },
+            "diagnostic": {
+              "hours": 1.5,
+              "cost": 262.5
+            },
+            "totalHours": 9.5,
+            "totalCost": 1662.5,
+            "blendedRate": 175
+          },
+          "materials": {
+            "paintAndMaterials": 0,
+            "shopSupplies": 0,
+            "hazmatDisposal": 0,
+            "total": 0
+          },
+          "subtotal": 1662.5,
+          "tax": {
+            "rate": 0.0925,
+            "taxableBase": 0,
+            "amount": 0
+          },
+          "deductible": 500,
+          "totalEstimate": 1662.5,
+          "netPayable": 1162.5,
+          "vsComparable": {
+            "carrierMedian": 1580,
+            "deltaPercent": 5.2,
+            "sampleSize": 8,
+            "cohortDescription": "2019-2022 Camry rear quarter-panel PDR (paint intact), NorCal, last 24 months. PDR-only claims have zero parts/materials by construction."
+          }
+        },
+        "confidence": 88,
+        "rationale": "Single dent visible on rear-passenger quarter-panel, paint intact, no creasing. Paintless dent repair is the appropriate remedy. No evidence of trunk-frame or wheel-well damage. Estimate aligns with PDR comparables for this panel.",
+        "citations": [
+          {
+            "field": "detected_damage",
+            "label": "Image region: rear quarter-panel R",
+            "evidence": "Annotated crop showing dent and undamaged paint surface.",
+            "sourceType": "image_region"
+          },
+          {
+            "field": "severity",
+            "label": "No paint break observed",
+            "evidence": "Visual eval criterion: paint intact + no creasing → PDR-eligible.",
+            "sourceType": "eval_criterion"
+          },
+          {
+            "field": "estimate",
+            "label": "8 comparable claims",
+            "evidence": "2019-2022 Camry quarter-panel PDR claims in NorCal. Median: $1,580. Range: $1,200-$2,100.",
+            "sourceType": "comparable_claim"
+          },
+          {
+            "field": "routing",
+            "label": "Expedite policy",
+            "evidence": "Low-severity, single-panel, confidence > 85%, estimate < $3,000 → eligible for expedited review.",
+            "sourceType": "policy_rule"
+          }
+        ],
+        "eval": {
+          "imageQuality": {
+            "reasoning": "Reviewed the primary photo for focus, lighting, framing, and visibility of the damaged region. Adequate focus and lighting; damage area visible.",
+            "pass": true,
+            "reason": "Adequate focus and lighting; damage area visible."
+          },
+          "damageIdentification": {
+            "reasoning": "Compared the detected damage against the policyholder's intake description for location, type, and rough scale. Rear quarter-panel dent matches the rear-end collision description.",
+            "pass": true,
+            "reason": "Rear quarter-panel dent matches the rear-end collision description."
+          },
+          "estimateReasonableness": {
+            "reasoning": "Checked the point estimate against carrier-corpus comparable claims and the severity-vs-cost ceiling for this severity tier. Estimate within range for 8 comparable PDR claims on Camry rear panels.",
+            "pass": true,
+            "reason": "Estimate within range for 8 comparable PDR claims on Camry rear panels."
+          },
+          "severityRiskAlignment": {
+            "reasoning": "Verified the severity classification against observable damage indicators — panel count, structural-component involvement, and any airbag/fire/fluid signals. Low-severity surface dent, no structural indicators.",
+            "pass": true,
+            "reason": "Low-severity surface dent, no structural indicators."
+          },
+          "explanationQuality": {
+            "reasoning": "Evaluated whether the rationale cites observable evidence (visible damage, panel locations, comparable cohorts) rather than restating the conclusion. Rationale notes intact paint and absence of creasing as the basis for PDR.",
+            "pass": true,
+            "reason": "Rationale notes intact paint and absence of creasing as the basis for PDR."
+          },
+          "citationCompleteness": {
+            "reasoning": "Verified that load-bearing claims (detected damage, severity, estimate, routing) carry drill-down citations with named evidence and source types. All four citation types attached.",
+            "pass": true,
+            "reason": "All four citation types attached."
+          }
+        },
+        "recommendedAction": "expedited_review",
+        "routingReason": "Expedited review: low-severity PDR-eligible dent, estimate within comparable range."
+      }
+    },
+    {
+      "id": "CLM-1044",
+      "submittedAt": "2026-06-03T11:28:00Z",
+      "policyholder": {
+        "name": "Priya Shah",
+        "policyNumber": "POL-90155"
+      },
+      "vehicle": {
+        "year": 2024,
+        "make": "Tesla",
+        "model": "Model 3",
+        "vin": "5YJ3E1EA4PF234567"
+      },
+      "accident": {
+        "date": "2026-06-02",
+        "location": "Side-swiped while parked, residential street, Mountain View CA",
+        "description": "Returned to vehicle to find driver-side door dented and scratched. No note left. Police report filed. Suspect side-swipe from a delivery vehicle."
+      },
+      "photoUrl": "/claims/clm-1044-tesla-door.png",
+      "status": "submitted",
+      "_demoRole": "Mid-severity. EV parts cost pushes the estimate above the expedite ceiling — eval flags estimateReasonableness even though the damage type is bounded. Shows that 'low severity' alone doesn't earn auto-handle.",
+      "cannedAssessment": {
+        "detectedDamage": {
+          "area": "Driver-side front door",
+          "type": "Dent with paint break and surface scratching, ~12in",
+          "partIds": [
+            "front_door_l",
+            "front_door_l_handle_trim"
+          ]
+        },
+        "severity": "medium",
+        "estimate": {
+          "low": 3800,
+          "point": 4250,
+          "high": 4700,
+          "currency": "USD"
+        },
+        "lineItems": [
+          {
+            "label": "Front door skin replacement, driver-side",
+            "partsCost": 2100,
+            "laborHours": 6,
+            "laborRate": 195
+          },
+          {
+            "label": "Paint and refinish, two-stage",
+            "partsCost": 520,
+            "laborHours": 4,
+            "laborRate": 195
+          },
+          {
+            "label": "Door handle trim",
+            "partsCost": 180,
+            "laborHours": 0.5,
+            "laborRate": 195
+          },
+          {
+            "label": "Recalibration, door sensors",
+            "partsCost": 0,
+            "laborHours": 1,
+            "laborRate": 195
+          }
+        ],
+        "costBreakdown": {
+          "lineItems": [
+            {
+              "operation": "R&R",
+              "description": "Front door skin — driver-side (paint break through clearcoat)",
+              "part": {
+                "partNumber": "1014750-S0-A",
+                "source": "OEM",
+                "unitCost": 2100,
+                "quantity": 1,
+                "markup": 0
+              },
+              "labor": {
+                "hours": 3.5,
+                "category": "body",
+                "rate": 195
+              },
+              "note": "Tesla door skins require replacement when paint is broken — repair not viable per Tesla service procedure 13-12. OEM-only (no aftermarket equivalent).",
+              "sources": {
+                "partCost": "VehicleDatabases.com Repair Pricing API · OEM 2026-Q2 catalog · Tesla Model 3 driver-side door skin (1014750-S0-A) · $2,100 retail. Tesla restricts to OEM — no aftermarket cross-reference. Markup 0% per carrier's Tesla parts policy.",
+                "laborHours": "Tesla service procedure 13-12 · door skin R&R: 3.0-4.0 hrs body (Tesla-published labor times)",
+                "laborRate": "Bay Area EV-certified body-shop rate · NorCal median $195/hr (Tesla certification premium)"
+              }
+            },
+            {
+              "operation": "R&R",
+              "description": "Door handle trim — driver-side (scuffed during impact)",
+              "part": {
+                "partNumber": "1098876-N0-A",
+                "source": "OEM",
+                "unitCost": 180,
+                "quantity": 1,
+                "markup": 0
+              },
+              "labor": {
+                "hours": 0.5,
+                "category": "body",
+                "rate": 195
+              },
+              "sources": {
+                "partCost": "VehicleDatabases.com Repair Pricing API · Tesla Model 3 driver handle trim (1098876-N0-A) · $180 retail",
+                "laborHours": "Tesla service procedure · door handle trim R&I: 0.4-0.6 hrs"
+              }
+            },
+            {
+              "operation": "REF",
+              "description": "Driver door refinish — two-stage paint (Solid Black PBSB color code)",
+              "labor": {
+                "hours": 2.5,
+                "category": "refinish",
+                "rate": 195
+              },
+              "sources": {
+                "laborHours": "Mitchell labor time guide · single-door two-stage refinish: 2.5-3.5 hrs (Solid Black PBSB simplifies vs metallic/pearl)",
+                "laborRate": "Bay Area EV-certified body-shop rate · $195/hr"
+              }
+            },
+            {
+              "operation": "DIAG",
+              "description": "Door-mounted sensor recalibration per Tesla service procedure 13-50 (proximity + handle presence)",
+              "labor": {
+                "hours": 1.0,
+                "category": "diagnostic",
+                "rate": 195
+              },
+              "sources": {
+                "laborHours": "Tesla service procedure 13-50 · post-door-replacement ADAS recalibration: 1.0 hr standard",
+                "laborRate": "Tesla-certified diagnostic labor · $195/hr"
+              }
+            }
+          ],
+          "parts": {
+            "oem": 2280,
+            "aftermarket": 0,
+            "recycled": 0,
+            "remanufactured": 0,
+            "total": 2280
+          },
+          "labor": {
+            "body": {
+              "hours": 4.0,
+              "cost": 780
+            },
+            "paint": {
+              "hours": 0,
+              "cost": 0
+            },
+            "mechanical": {
+              "hours": 0,
+              "cost": 0
+            },
+            "frame": {
+              "hours": 0,
+              "cost": 0
+            },
+            "refinish": {
+              "hours": 2.5,
+              "cost": 487.5
+            },
+            "diagnostic": {
+              "hours": 1.0,
+              "cost": 195
+            },
+            "totalHours": 7.5,
+            "totalCost": 1462.5,
+            "blendedRate": 195
+          },
+          "materials": {
+            "paintAndMaterials": 420,
+            "shopSupplies": 50,
+            "hazmatDisposal": 20,
+            "total": 490
+          },
+          "subtotal": 4232.5,
+          "tax": {
+            "rate": 0.0925,
+            "taxableBase": 2770,
+            "amount": 256.23
+          },
+          "deductible": 1000,
+          "totalEstimate": 4488.73,
+          "netPayable": 3488.73,
+          "vsComparable": {
+            "carrierMedian": 4100,
+            "deltaPercent": 3.2,
+            "sampleSize": 6,
+            "cohortDescription": "2022-2024 Model 3 driver-door OEM replacement claims, NorCal, last 18 months. Median is ~92% above non-EV equivalents due to Tesla-only OEM parts and required sensor recalibration."
+          }
+        },
+        "confidence": 71,
+        "rationale": "Visible dent and paint break on driver-side door. Tesla Model 3 door skins typically require replacement rather than repair when paint is broken, and OEM parts plus sensor recalibration push cost above expedite thresholds. Estimate is above the median for non-EV comparable claims but consistent with Tesla door-replacement claims.",
+        "citations": [
+          {
+            "field": "detected_damage",
+            "label": "Image region: driver door",
+            "evidence": "Annotated crop showing dent and paint break.",
+            "sourceType": "image_region"
+          },
+          {
+            "field": "estimate",
+            "label": "Tesla OEM parts pricing",
+            "evidence": "Tesla OEM parts (VehicleDatabases.com Repair Pricing API, VIN-resolved, 2026-Q2 catalog): front door skin $2,100, handle trim $180. Sensor recalibration labor per Tesla service procedure 13-50.",
+            "sourceType": "cost_db"
+          },
+          {
+            "field": "estimate",
+            "label": "6 comparable Tesla claims",
+            "evidence": "Carrier corpus: 6 settled 2022-2024 Model 3 driver-door claims. Median: $4,100. Range: $3,400-$5,200. ~92% of comparable Tesla door claims exceed the $3K expedite ceiling on parts cost alone.",
+            "sourceType": "comparable_claim"
+          },
+          {
+            "field": "routing",
+            "label": "Estimate above expedite ceiling",
+            "evidence": "Expedite policy caps eligible estimate at $3,000. This claim exceeds the ceiling by ~40% and requires adjuster review.",
+            "sourceType": "policy_rule"
+          }
+        ],
+        "eval": {
+          "imageQuality": {
+            "reasoning": "Reviewed the primary photo for focus, lighting, framing, and visibility of the damaged region. Clear photo, damage area visible.",
+            "pass": true,
+            "reason": "Clear photo, damage area visible."
+          },
+          "damageIdentification": {
+            "reasoning": "Compared the detected damage against the policyholder's intake description for location, type, and rough scale. Door dent and paint break match side-swipe description.",
+            "pass": true,
+            "reason": "Door dent and paint break match side-swipe description."
+          },
+          "estimateReasonableness": {
+            "reasoning": "Checked the point estimate against carrier-corpus comparable claims and the severity-vs-cost ceiling for this severity tier. Estimate $4,250 exceeds the $3,000 expedite ceiling. Within range for Tesla comparables but outside the auto-handle envelope.",
+            "pass": false,
+            "reason": "Estimate $4,250 exceeds the $3,000 expedite ceiling. Within range for Tesla comparables but outside the auto-handle envelope."
+          },
+          "severityRiskAlignment": {
+            "reasoning": "Verified the severity classification against observable damage indicators — panel count, structural-component involvement, and any airbag/fire/fluid signals. No structural indicators; sensor recalibration is standard.",
+            "pass": true,
+            "reason": "No structural indicators; sensor recalibration is standard."
+          },
+          "explanationQuality": {
+            "reasoning": "Evaluated whether the rationale cites observable evidence (visible damage, panel locations, comparable cohorts) rather than restating the conclusion. Rationale connects EV parts cost to estimate level.",
+            "pass": true,
+            "reason": "Rationale connects EV parts cost to estimate level."
+          },
+          "citationCompleteness": {
+            "reasoning": "Verified that load-bearing claims (detected damage, severity, estimate, routing) carry drill-down citations with named evidence and source types. Image, parts catalog, comparables, policy rule all attached.",
+            "pass": true,
+            "reason": "Image, parts catalog, comparables, policy rule all attached."
+          }
+        },
+        "recommendedAction": "human_review",
+        "routingReason": "Human review: estimate $4,250 exceeds expedite ceiling of $3,000. Damage identification and image are reliable; adjuster should validate Tesla OEM parts pricing and approve."
+      }
+    },
+    {
+      "id": "CLM-1045",
+      "submittedAt": "2026-06-03T13:05:00Z",
+      "policyholder": {
+        "name": "Derek Williams",
+        "policyNumber": "POL-21680"
+      },
+      "vehicle": {
+        "year": 2019,
+        "make": "Ford",
+        "model": "F-150",
+        "vin": "1FTFW1E54KFA98765"
+      },
+      "accident": {
+        "date": "2026-06-03",
+        "location": "Intersection collision, T-bone, El Camino Real, San Mateo CA",
+        "description": "Hit by another vehicle running a red light. Front end heavily damaged. Airbags deployed. Driver taken to hospital and released. Vehicle towed from scene."
+      },
+      "photoUrl": "/claims/clm-1045-truck-front-crush.png",
+      "status": "submitted",
+      "_demoRole": "Failure case — possible structural / total-loss territory. System still produces a recommendation but routes to senior adjuster. Demonstrates 'recommend on all claims; act only on the safest.'",
+      "cannedAssessment": {
+        "detectedDamage": {
+          "area": "Front end — hood, grille, both fenders, possible frame/rail",
+          "type": "Heavy crush damage with crumpling extending past the bumper into structural area",
+          "partIds": [
+            "hood",
+            "grille",
+            "front_bumper_cover",
+            "front_bumper_absorber",
+            "fender_l",
+            "fender_r",
+            "radiator_support",
+            "possible_frame_rail"
+          ]
+        },
+        "severity": "catastrophic",
+        "estimate": {
+          "low": 14000,
+          "point": 19500,
+          "high": 26000,
+          "currency": "USD"
+        },
+        "lineItems": [
+          {
+            "label": "Front-end assembly (indicative — requires shop teardown)",
+            "partsCost": 8500,
+            "laborHours": 32,
+            "laborRate": 165
+          },
+          {
+            "label": "Possible radiator support replacement",
+            "partsCost": 1200,
+            "laborHours": 8,
+            "laborRate": 165
+          },
+          {
+            "label": "Frame inspection and possible rail repair",
+            "partsCost": 0,
+            "laborHours": 12,
+            "laborRate": 195
+          },
+          {
+            "label": "Airbag system replacement",
+            "partsCost": 2800,
+            "laborHours": 4,
+            "laborRate": 195
+          }
+        ],
+        "costBreakdown": {
+          "lineItems": [
+            {
+              "operation": "R&R",
+              "description": "Front bumper assembly + grille — replace (crumple beyond repair)",
+              "part": {
+                "partNumber": "FL3Z-17757-AA",
+                "source": "OEM",
+                "unitCost": 800,
+                "quantity": 1,
+                "markup": 0.25
+              },
+              "labor": {
+                "hours": 2.0,
+                "category": "body",
+                "rate": 165
+              },
+              "sources": {
+                "partCost": "VehicleDatabases.com Repair Pricing API · Ford F-150 2019 OEM front bumper assembly (FL3Z-17757-AA) · $800 retail + 25% carrier-standard markup. Recycled assembly available at $450 — agent decision.",
+                "laborHours": "Mitchell labor time guide · F-150 front bumper assembly R&R: 1.5-2.5 hrs body",
+                "laborRate": "Bay Area body-shop rate table · $165/hr"
+              }
+            },
+            {
+              "operation": "R&R",
+              "description": "Hood assembly — replace (deformed beyond repair)",
+              "part": {
+                "partNumber": "FL3Z-16612-A",
+                "source": "OEM",
+                "unitCost": 1400,
+                "quantity": 1,
+                "markup": 0.25
+              },
+              "labor": {
+                "hours": 3.0,
+                "category": "body",
+                "rate": 165
+              },
+              "sources": {
+                "partCost": "VehicleDatabases.com Repair Pricing API · F-150 hood (FL3Z-16612-A) · $1,400 retail + 25% markup. Aftermarket steel hood available at $850 — quality and fit acceptable per carrier policy.",
+                "laborHours": "Mitchell labor time guide · F-150 hood R&R: 2.5-3.5 hrs body"
+              }
+            },
+            {
+              "operation": "R&R",
+              "description": "Front fender (driver-side) — replace",
+              "part": {
+                "partNumber": "FL3Z-16005-A",
+                "source": "OEM",
+                "unitCost": 700,
+                "quantity": 1,
+                "markup": 0.25
+              },
+              "labor": {
+                "hours": 3.0,
+                "category": "body",
+                "rate": 165
+              },
+              "sources": {
+                "partCost": "VehicleDatabases.com Repair Pricing API · F-150 driver fender (FL3Z-16005-A) · $700 retail + 25% markup. Recycled fender available at $400.",
+                "laborHours": "Mitchell · F-150 fender R&R: 2.5-3.5 hrs body"
+              }
+            },
+            {
+              "operation": "R&R",
+              "description": "Radiator core support — replace (collision damage to mounting points)",
+              "part": {
+                "partNumber": "FL3Z-16138-A",
+                "source": "OEM",
+                "unitCost": 1200,
+                "quantity": 1,
+                "markup": 0.25
+              },
+              "labor": {
+                "hours": 8.0,
+                "category": "mechanical",
+                "rate": 195
+              },
+              "sources": {
+                "partCost": "VehicleDatabases.com Repair Pricing API · radiator core support (FL3Z-16138-A) · $1,200 retail + 25% markup. OEM-only recommended (welded structural assembly).",
+                "laborHours": "Mitchell · radiator support R&R: 7-9 hrs mechanical (includes AC discharge + cooling system drain + refill)",
+                "laborRate": "Mechanical labor rate · NorCal median $195/hr"
+              }
+            },
+            {
+              "operation": "R&R",
+              "description": "Headlight assembly — driver-side (broken lens)",
+              "part": {
+                "partNumber": "FL3Z-13008-AG",
+                "source": "OEM",
+                "unitCost": 600,
+                "quantity": 1,
+                "markup": 0.25
+              },
+              "labor": {
+                "hours": 1.0,
+                "category": "body",
+                "rate": 165
+              },
+              "sources": {
+                "partCost": "VehicleDatabases.com Repair Pricing API · F-150 driver-side headlight (FL3Z-13008-AG) · $600 retail + 25% markup",
+                "laborHours": "Mitchell · headlight assembly R&R: 0.8-1.2 hrs"
+              }
+            },
+            {
+              "operation": "R&R",
+              "description": "Headlight assembly — passenger-side (broken lens)",
+              "part": {
+                "partNumber": "FL3Z-13008-AH",
+                "source": "OEM",
+                "unitCost": 600,
+                "quantity": 1,
+                "markup": 0.25
+              },
+              "labor": {
+                "hours": 1.0,
+                "category": "body",
+                "rate": 165
+              },
+              "sources": {
+                "partCost": "VehicleDatabases.com Repair Pricing API · F-150 passenger-side headlight (FL3Z-13008-AH) · $600 retail + 25% markup",
+                "laborHours": "Mitchell · headlight assembly R&R: 0.8-1.2 hrs"
+              }
+            },
+            {
+              "operation": "R&R",
+              "description": "Airbag module + driver-side airbag — replace (deployed)",
+              "part": {
+                "partNumber": "FL3Z-58044A74-A",
+                "source": "OEM",
+                "unitCost": 2800,
+                "quantity": 1,
+                "markup": 0.25
+              },
+              "labor": {
+                "hours": 4.0,
+                "category": "mechanical",
+                "rate": 195
+              },
+              "note": "Airbag deployment confirms ≥25 mph impact energy.",
+              "sources": {
+                "partCost": "VehicleDatabases.com Repair Pricing API · OEM-only airbag module + driver bag (FL3Z-58044A74-A) · $2,800 retail + 25% markup. Per FMVSS 208, airbag replacements must use OEM — no aftermarket allowed.",
+                "laborHours": "Mitchell · driver airbag + module R&R: 3.5-4.5 hrs mechanical (includes SRS diagnostic + clear-code procedure)"
+              }
+            },
+            {
+              "operation": "R&R",
+              "description": "Driver seatbelt pretensioner — replace (one-time use, fired with airbag)",
+              "part": {
+                "partNumber": "FL3Z-1561203-AA",
+                "source": "OEM",
+                "unitCost": 400,
+                "quantity": 1,
+                "markup": 0.25
+              },
+              "labor": {
+                "hours": 1.0,
+                "category": "mechanical",
+                "rate": 195
+              },
+              "sources": {
+                "partCost": "VehicleDatabases.com Repair Pricing API · driver seatbelt pretensioner (FL3Z-1561203-AA) · $400 retail + 25% markup. One-time-use safety component — OEM-only.",
+                "laborHours": "Mitchell · seatbelt pretensioner R&R: 0.8-1.2 hrs"
+              }
+            },
+            {
+              "operation": "DIAG",
+              "description": "Frame inspection + measurement on bench (rail integrity assessment)",
+              "labor": {
+                "hours": 10.0,
+                "category": "frame",
+                "rate": 195
+              },
+              "note": "INDICATIVE — actual frame work cannot be quoted until shop teardown is complete.",
+              "sources": {
+                "laborHours": "Carrier policy · frame bench inspection: 8-12 hrs specialist labor. Actual frame repair (if needed) quoted post-teardown.",
+                "laborRate": "Frame specialist rate · NorCal median $195/hr"
+              }
+            },
+            {
+              "operation": "ALGN",
+              "description": "Front-end four-wheel alignment after frame inspection",
+              "labor": {
+                "hours": 1.5,
+                "category": "mechanical",
+                "rate": 195
+              },
+              "sources": {
+                "laborHours": "Standard 4-wheel alignment: 1.0-2.0 hrs",
+                "laborRate": "Bay Area alignment shop rate · $195/hr"
+              }
+            },
+            {
+              "operation": "REF",
+              "description": "Refinish — hood + driver fender + headlight blends",
+              "labor": {
+                "hours": 6.0,
+                "category": "refinish",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Mitchell · multi-panel refinish + adjacent blends: 5-7 hrs",
+                "laborRate": "Refinish labor rate · $165/hr"
+              }
+            }
+          ],
+          "parts": {
+            "oem": 10625,
+            "aftermarket": 0,
+            "recycled": 0,
+            "remanufactured": 0,
+            "total": 10625
+          },
+          "labor": {
+            "body": {
+              "hours": 10.0,
+              "cost": 1650
+            },
+            "paint": {
+              "hours": 0,
+              "cost": 0
+            },
+            "mechanical": {
+              "hours": 14.5,
+              "cost": 2827.5
+            },
+            "frame": {
+              "hours": 10.0,
+              "cost": 1950
+            },
+            "refinish": {
+              "hours": 6.0,
+              "cost": 990
+            },
+            "diagnostic": {
+              "hours": 0,
+              "cost": 0
+            },
+            "totalHours": 40.5,
+            "totalCost": 7417.5,
+            "blendedRate": 183.15
+          },
+          "materials": {
+            "paintAndMaterials": 720,
+            "shopSupplies": 120,
+            "hazmatDisposal": 40,
+            "total": 880
+          },
+          "sublet": {
+            "items": [
+              {
+                "description": "Windshield replacement (cracked at A-pillar) — full OEM glass + install + ADAS recalibration",
+                "vendor": "Safelite Glass Co",
+                "cost": 850
+              }
+            ],
+            "total": 850
+          },
+          "subtotal": 19772.5,
+          "tax": {
+            "rate": 0.0925,
+            "taxableBase": 11505,
+            "amount": 1064.21
+          },
+          "deductible": 500,
+          "totalEstimate": 20836.71,
+          "netPayable": 20336.71,
+          "vsComparable": {
+            "carrierMedian": 18500,
+            "deltaPercent": 6.9,
+            "sampleSize": 4,
+            "cohortDescription": "2017-2021 F-150 severe front-end collision with airbag deployment in NorCal, last 36 months. NAIC 95th-percentile for CA collision coverage: $22,140. Estimate likely to revise upward after teardown if frame rail damage is confirmed."
+          }
+        },
+        "confidence": 38,
+        "rationale": "Photo shows substantial front-end crush with apparent intrusion beyond the bumper absorber. Airbag deployment confirms a high-energy event. Estimate range is wide because frame integrity cannot be determined from photo alone — actual cost depends on shop teardown. Total-loss threshold for this vehicle (ACV ~$22k) is within the estimate range, so this is not a candidate for automated handling.",
+        "citations": [
+          {
+            "field": "detected_damage",
+            "label": "Image region: full front end",
+            "evidence": "Annotated crop showing crumple zone extending past bumper line.",
+            "sourceType": "image_region"
+          },
+          {
+            "field": "severity",
+            "label": "Airbag deployment + crumple extent",
+            "evidence": "Eval criterion: airbag deployment indicates >25 mph impact energy; visible crush past absorber suggests possible frame load.",
+            "sourceType": "eval_criterion"
+          },
+          {
+            "field": "estimate",
+            "label": "Total-loss threshold",
+            "evidence": "2019 F-150 ACV ~$22,000 (VehicleDatabases.com valuation API, mileage/condition-adjusted). Repair estimate range spans 64-118% of ACV — total-loss determination requires senior-adjuster review per carrier policy. Aligned with NAIC NorCal collision severity 95th-percentile bracket.",
+            "sourceType": "comparable_claim"
+          },
+          {
+            "field": "routing",
+            "label": "Structural-escalation rule",
+            "evidence": "Policy rule: any claim with catastrophic severity, airbag deployment, or repair-to-ACV ratio above 70% must be routed to senior adjuster.",
+            "sourceType": "policy_rule"
+          }
+        ],
+        "eval": {
+          "imageQuality": {
+            "reasoning": "Reviewed the primary photo for focus, lighting, framing, and visibility of the damaged region. Photo is clear and the damaged area is fully captured.",
+            "pass": true,
+            "reason": "Photo is clear and the damaged area is fully captured."
+          },
+          "damageIdentification": {
+            "reasoning": "Compared the detected damage against the policyholder's intake description for location, type, and rough scale. Heavy front-end damage matches the T-bone collision description.",
+            "pass": true,
+            "reason": "Heavy front-end damage matches the T-bone collision description."
+          },
+          "estimateReasonableness": {
+            "reasoning": "Checked the point estimate against carrier-corpus comparable claims and the severity-vs-cost ceiling for this severity tier. Estimate range is too wide ($14k-$26k) for confident handling; depends on shop teardown for frame status.",
+            "pass": false,
+            "reason": "Estimate range is too wide ($14k-$26k) for confident handling; depends on shop teardown for frame status."
+          },
+          "severityRiskAlignment": {
+            "reasoning": "Verified the severity classification against observable damage indicators — panel count, structural-component involvement, and any airbag/fire/fluid signals. Catastrophic-severity indicators (frame load risk and airbag deployment) exceed the safe-action envelope.",
+            "pass": false,
+            "reason": "Catastrophic-severity indicators (frame load risk and airbag deployment) exceed the safe-action envelope."
+          },
+          "explanationQuality": {
+            "reasoning": "Evaluated whether the rationale cites observable evidence (visible damage, panel locations, comparable cohorts) rather than restating the conclusion. Rationale flags the uncertainty around frame integrity and the total-loss threshold.",
+            "pass": true,
+            "reason": "Rationale flags the uncertainty around frame integrity and the total-loss threshold."
+          },
+          "citationCompleteness": {
+            "reasoning": "Verified that load-bearing claims (detected damage, severity, estimate, routing) carry drill-down citations with named evidence and source types. All four citation types attached.",
+            "pass": true,
+            "reason": "All four citation types attached."
+          }
+        },
+        "recommendedAction": "escalate_senior_adjuster",
+        "routingReason": "Escalate to senior adjuster: possible structural damage, airbag deployment, and repair-to-ACV ratio in the total-loss decision zone. AI estimate is directional only; physical inspection required."
+      }
+    },
+    {
+      "id": "CLM-1046",
+      "submittedAt": "2026-06-03T14:32:00Z",
+      "policyholder": {
+        "name": "Hannah Becker",
+        "policyNumber": "POL-66304"
+      },
+      "vehicle": {
+        "year": 2020,
+        "make": "Subaru",
+        "model": "Outback",
+        "vin": "4S4BSANC3L3245678"
+      },
+      "accident": {
+        "date": "2026-06-02",
+        "location": "Driveway, residential, Oakland CA",
+        "description": "Garage door closed on the rear of the vehicle. Damage to rear hatch or bumper area, unclear extent."
+      },
+      "photoUrl": "/claims/clm-1046-blurry-dark.png",
+      "status": "submitted",
+      "_demoRole": "Failure case — image quality. Photo is too dark and out-of-focus to assess. System still produces a recommendation but routes to 'request more photos' rather than failing silently.",
+      "cannedAssessment": {
+        "detectedDamage": {
+          "area": "Rear of vehicle, area not identifiable from photo",
+          "type": "Damage type cannot be determined from current image",
+          "partIds": []
+        },
+        "severity": "low",
+        "estimate": {
+          "low": 600,
+          "point": 1500,
+          "high": 3500,
+          "currency": "USD"
+        },
+        "lineItems": [],
+        "confidence": 34,
+        "rationale": "The submitted photo is taken in low light and out of focus. Damage area is not clearly visible. A directional low-end estimate is provided based on typical garage-door rear-end claims for this vehicle, but assessment cannot be confirmed without a clearer image. Recommend requesting additional photos before any further action.",
+        "citations": [
+          {
+            "field": "detected_damage",
+            "label": "Image region: rear (unclear)",
+            "evidence": "Photo brightness and focus below the assessable threshold. No reliable annotation possible.",
+            "sourceType": "image_region"
+          },
+          {
+            "field": "estimate",
+            "label": "Garage-door rear claim comparables",
+            "evidence": "Subaru Outback rear-hatch/bumper claims involving garage doors, last 24 months. Median: $1,200. Wide range due to variable severity.",
+            "sourceType": "comparable_claim"
+          },
+          {
+            "field": "next_step",
+            "label": "Evidence-request checklist",
+            "evidence": "Required additional photos: (1) full rear of vehicle in daylight, (2) close-up of damaged area, (3) wide shot showing context.",
+            "sourceType": "policy_rule"
+          }
+        ],
+        "eval": {
+          "imageQuality": {
+            "reasoning": "Reviewed the primary photo for focus, lighting, framing, and visibility of the damaged region. Photo is too dark and out of focus — damage area is not clearly visible.",
+            "pass": false,
+            "reason": "Photo is too dark and out of focus — damage area is not clearly visible."
+          },
+          "damageIdentification": {
+            "reasoning": "Compared the detected damage against the policyholder's intake description for location, type, and rough scale. Damage type cannot be reliably identified from the submitted image.",
+            "pass": false,
+            "reason": "Damage type cannot be reliably identified from the submitted image."
+          },
+          "estimateReasonableness": {
+            "reasoning": "Checked the point estimate against carrier-corpus comparable claims and the severity-vs-cost ceiling for this severity tier. Estimate range $600-$3,500 is too wide for action; reflects assessment uncertainty, not true comparable spread.",
+            "pass": false,
+            "reason": "Estimate range $600-$3,500 is too wide for action; reflects assessment uncertainty, not true comparable spread."
+          },
+          "severityRiskAlignment": {
+            "reasoning": "Verified the severity classification against observable damage indicators — panel count, structural-component involvement, and any airbag/fire/fluid signals. Low-energy event (closing garage door); no structural risk indicated by claim description.",
+            "pass": true,
+            "reason": "Low-energy event (closing garage door); no structural risk indicated by claim description."
+          },
+          "explanationQuality": {
+            "reasoning": "Evaluated whether the rationale cites observable evidence (visible damage, panel locations, comparable cohorts) rather than restating the conclusion. Rationale clearly states the image is not assessable and what is needed next.",
+            "pass": true,
+            "reason": "Rationale clearly states the image is not assessable and what is needed next."
+          },
+          "citationCompleteness": {
+            "reasoning": "Verified that load-bearing claims (detected damage, severity, estimate, routing) carry drill-down citations with named evidence and source types. No image-region citation possible because the image is not assessable; partial citations only.",
+            "pass": false,
+            "reason": "No image-region citation possible because the image is not assessable; partial citations only."
+          }
+        },
+        "recommendedAction": "request_more_photos",
+        "routingReason": "Request more photos: image quality is below the assessable threshold (low light + out of focus). Provide the evidence checklist to the policyholder and re-assess on resubmission."
+      }
+    },
+    {
+      "id": "CLM-1047",
+      "submittedAt": "2026-06-03T11:45:00Z",
+      "policyholder": {
+        "name": "Sarah Lin",
+        "policyNumber": "POL-58492"
+      },
+      "vehicle": {
+        "year": 2022,
+        "make": "Mazda",
+        "model": "CX-5",
+        "vin": "JM3KFBCM4N0123456"
+      },
+      "accident": {
+        "date": "2026-06-02",
+        "location": "Surface lot, Stonestown Galleria, San Francisco CA",
+        "description": "Another car backed out of an adjacent spot and side-swiped my passenger-side door and rear quarter panel. Shallow scuff and surface paint damage, no dent. Vehicle is fully drivable. Other driver admitted fault and exchanged info."
+      },
+      "photoUrl": "/claims/clm-1047-side-scuff.jpg",
+      "status": "submitted",
+      "_demoRole": "Auto-approved future state. Low severity + high confidence + low cost trips the expedite policy and the orchestrator handles the claim end-to-end with no agent click. Demonstrates the bottom-of-funnel automation that frees agents for harder cases.",
+      "_demoTerminalState": "approved",
+      "cannedAssessment": {
+        "detectedDamage": {
+          "area": "Passenger-side front door + right rear quarter panel",
+          "type": "Surface paint scuff with shallow horizontal scratching, no deformation",
+          "partIds": [
+            "front_right_door",
+            "rear_right_quarter_panel"
+          ]
+        },
+        "severity": "low",
+        "estimate": {
+          "low": 1200,
+          "point": 1450,
+          "high": 1750,
+          "currency": "USD"
+        },
+        "lineItems": [
+          {
+            "label": "Door panel scuff repair",
+            "partsCost": 0,
+            "laborHours": 2.5,
+            "laborRate": 165
+          },
+          {
+            "label": "Door panel refinish",
+            "partsCost": 0,
+            "laborHours": 3.0,
+            "laborRate": 165
+          },
+          {
+            "label": "Quarter panel blend",
+            "partsCost": 0,
+            "laborHours": 1.0,
+            "laborRate": 165
+          },
+          {
+            "label": "Paint and materials",
+            "partsCost": 295,
+            "laborHours": 0,
+            "laborRate": 0
+          }
+        ],
+        "costBreakdown": {
+          "lineItems": [
+            {
+              "operation": "REPR",
+              "description": "Passenger-side door — sand and prep shallow scuff (~14in run, no penetration to primer)",
+              "labor": {
+                "hours": 2.5,
+                "category": "body",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Mitchell labor time guide · 2020-2023 CX-5 door panel scuff prep (shallow, single panel): 2.0-3.0 hrs body",
+                "laborRate": "Bay Area body-shop rate table · NorCal median $165/hr · refresh 2026-05-01"
+              }
+            },
+            {
+              "operation": "REF",
+              "description": "Passenger-side door refinish — basecoat + clearcoat (Soul Red Crystal)",
+              "labor": {
+                "hours": 3.0,
+                "category": "refinish",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Mitchell labor time guide · single-panel two-stage refinish (CX-5 door): 2.5-3.5 hrs",
+                "laborRate": "Bay Area body-shop rate table · NorCal median $165/hr · refresh 2026-05-01"
+              }
+            },
+            {
+              "operation": "BLEND",
+              "description": "Blend rear quarter panel for color match (Soul Red Crystal is tri-coat — blend mandatory)",
+              "labor": {
+                "hours": 1.0,
+                "category": "refinish",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Carrier corpus median for adjacent-panel blend on Mazda tri-coat finishes: 0.8-1.2 hrs (tri-coat adds ~0.3 hr vs metallic)",
+                "laborRate": "Bay Area body-shop rate table · NorCal median $165/hr · refresh 2026-05-01"
+              }
+            }
+          ],
+          "parts": {
+            "oem": 0,
+            "aftermarket": 0,
+            "recycled": 0,
+            "remanufactured": 0,
+            "total": 0
+          },
+          "labor": {
+            "body": {
+              "hours": 2.5,
+              "cost": 412.5
+            },
+            "paint": {
+              "hours": 0,
+              "cost": 0
+            },
+            "mechanical": {
+              "hours": 0,
+              "cost": 0
+            },
+            "frame": {
+              "hours": 0,
+              "cost": 0
+            },
+            "refinish": {
+              "hours": 4.0,
+              "cost": 660
+            },
+            "diagnostic": {
+              "hours": 0,
+              "cost": 0
+            },
+            "totalHours": 6.5,
+            "totalCost": 1072.5,
+            "blendedRate": 165
+          },
+          "materials": {
+            "paintAndMaterials": 295,
+            "shopSupplies": 28,
+            "hazmatDisposal": 12,
+            "total": 335
+          },
+          "subtotal": 1407.5,
+          "tax": {
+            "rate": 0.0925,
+            "taxableBase": 335,
+            "amount": 30.99
+          },
+          "deductible": 500,
+          "totalEstimate": 1438.49,
+          "netPayable": 938.49,
+          "vsComparable": {
+            "carrierMedian": 1485,
+            "deltaPercent": -3.1,
+            "sampleSize": 19,
+            "cohortDescription": "2020-2023 CX-5 single-panel paint refinish with adjacent blend, NorCal, last 18 months. NAIC NorCal collision coverage median: $1,510."
+          }
+        },
+        "confidence": 94,
+        "rationale": "Clear daylight photo of passenger side showing a continuous shallow scuff running across the front door into the rear quarter panel — surface damage only, no deformation or panel displacement. Door repair + refinish with adjacent-panel blend is the standard remedy for tri-coat color match. Estimate is below the carrier median and well within the expedite ceiling.",
+        "citations": [
+          {
+            "field": "detected_damage",
+            "label": "Image region: passenger side",
+            "evidence": "Annotated crop showing the continuous scuff line from front door into quarter panel.",
+            "sourceType": "image_region"
+          },
+          {
+            "field": "estimate",
+            "label": "Regional labor rate $165/hr",
+            "evidence": "Bay Area body-shop labor rate $165/hr (VehicleDatabases.com Repair Pricing API, refresh 2026-05-01). Inflation-anchored against FRED Motor Vehicle Repair CPI.",
+            "sourceType": "cost_db"
+          },
+          {
+            "field": "estimate",
+            "label": "19 comparable claims",
+            "evidence": "Carrier corpus: 19 settled 2020-2023 CX-5 single-panel paint claims with adjacent blend in NorCal, last 18 months. Median: $1,485. Range: $1,180-$1,820. Within 2% of NAIC 2024 NorCal collision severity baseline ($1,510 median).",
+            "sourceType": "comparable_claim"
+          },
+          {
+            "field": "routing",
+            "label": "Expedite policy",
+            "evidence": "Policy rule: low-severity exterior damage with estimate < $3,000 and confidence >= 85% is eligible for auto-approval. Net payable ($938.49) is well below the policy ceiling.",
+            "sourceType": "policy_rule"
+          }
+        ],
+        "eval": {
+          "imageQuality": {
+            "reasoning": "Reviewed the primary photo for focus, lighting, framing, and visibility of the damaged region. Sharp daylight photo, full damage area visible and unobstructed.",
+            "pass": true,
+            "reason": "Sharp daylight photo, full damage area visible and unobstructed."
+          },
+          "damageIdentification": {
+            "reasoning": "Compared the detected damage against the policyholder's intake description for location, type, and rough scale. Detected damage (passenger-side door + quarter panel scuff) matches policyholder description of a side-swipe.",
+            "pass": true,
+            "reason": "Detected damage (passenger-side door + quarter panel scuff) matches policyholder description of a side-swipe."
+          },
+          "estimateReasonableness": {
+            "reasoning": "Checked the point estimate against carrier-corpus comparable claims and the severity-vs-cost ceiling for this severity tier. Point estimate $1,450 is 3% below median for 19 comparable claims; tight cohort spread.",
+            "pass": true,
+            "reason": "Point estimate $1,450 is 3% below median for 19 comparable claims; tight cohort spread."
+          },
+          "severityRiskAlignment": {
+            "reasoning": "Verified the severity classification against observable damage indicators — panel count, structural-component involvement, and any airbag/fire/fluid signals. Low severity, surface-only damage, no structural or mechanical indicators.",
+            "pass": true,
+            "reason": "Low severity, surface-only damage, no structural or mechanical indicators."
+          },
+          "explanationQuality": {
+            "reasoning": "Evaluated whether the rationale cites observable evidence (visible damage, panel locations, comparable cohorts) rather than restating the conclusion. Rationale cites observable evidence (continuous scuff, no deformation, tri-coat color requirement).",
+            "pass": true,
+            "reason": "Rationale cites observable evidence (continuous scuff, no deformation, tri-coat color requirement)."
+          },
+          "citationCompleteness": {
+            "reasoning": "Verified that load-bearing claims (detected damage, severity, estimate, routing) carry drill-down citations with named evidence and source types. Image region, cost source, comparables, and policy rule all attached.",
+            "pass": true,
+            "reason": "Image region, cost source, comparables, and policy rule all attached."
+          }
+        },
+        "recommendedAction": "expedited_review",
+        "routingReason": "Auto-approved by orchestration: low-severity exterior damage, 94% confidence, all six eval criteria green, net payable $938.49 well under the $3,000 expedite ceiling. No agent action required."
+      }
+    },
+    {
+      "id": "CLM-1050",
+      "submittedAt": "2026-06-04T08:42:00Z",
+      "policyholder": {
+        "name": "Priya Shah",
+        "policyNumber": "POL-90412"
+      },
+      "vehicle": {
+        "year": 2021,
+        "make": "Toyota",
+        "model": "RAV4",
+        "vin": "JTMW1RFV7MJ018765"
+      },
+      "accident": {
+        "date": "2026-06-03",
+        "location": "Street parking, 24th & Valencia, San Francisco CA",
+        "description": "Side-swiped by a passing vehicle while parked overnight. Long horizontal scratch across the rear passenger door and quarter panel. Other driver left a note. No injuries, vehicle drivable."
+      },
+      "photoUrl": "/claims/clm-1050-side-scratch-1.jpg",
+      "photoUrls": [
+        "/claims/clm-1050-side-scratch-1.jpg"
+      ],
+      "status": "submitted",
+      "_demoRole": "ready_to_run"
+    },
+    {
+      "id": "CLM-1051",
+      "submittedAt": "2026-06-04T07:18:00Z",
+      "policyholder": {
+        "name": "Marcus Chen",
+        "policyNumber": "POL-83219"
+      },
+      "vehicle": {
+        "year": 2020,
+        "make": "Subaru",
+        "model": "Outback",
+        "vin": "4S4BSANC3L3215987"
+      },
+      "accident": {
+        "date": "2026-06-03",
+        "location": "Trader Joe's parking lot, Emeryville CA",
+        "description": "Another driver reversed into the front passenger-side fender while pulling out of a parking spot. Visible dent and paint transfer, headlight assembly cracked but still functional. Police report filed."
+      },
+      "photoUrl": "/claims/clm-1051-fender-dent-1.jpg",
+      "photoUrls": [
+        "/claims/clm-1051-fender-dent-1.jpg",
+        "/claims/clm-1051-fender-dent-2.jpg",
+        "/claims/clm-1051-fender-dent-3.jpg"
+      ],
+      "status": "submitted",
+      "_demoRole": "ready_to_run"
+    },
+    {
+      "id": "CLM-1052",
+      "submittedAt": "2026-06-04T06:05:00Z",
+      "policyholder": {
+        "name": "Daniel Okafor",
+        "policyNumber": "POL-71504"
+      },
+      "vehicle": {
+        "year": 2019,
+        "make": "Ford",
+        "model": "Explorer",
+        "vin": "1FM5K7D85KGA34521"
+      },
+      "accident": {
+        "date": "2026-06-03",
+        "location": "I-880 northbound, exit 32, Oakland CA",
+        "description": "Rear-ended at highway speed during sudden traffic slowdown. Heavy front-end impact into the vehicle ahead. Airbags deployed. Driver taken to ER for evaluation, released same day. Vehicle towed from scene — undriveable."
+      },
+      "photoUrl": "/claims/clm-1052-frontal-crash-1.jpg",
+      "photoUrls": [
+        "/claims/clm-1052-frontal-crash-1.jpg",
+        "/claims/clm-1052-frontal-crash-2.jpg",
+        "/claims/clm-1052-frontal-crash-3.jpg",
+        "/claims/clm-1052-frontal-crash-4.jpg"
+      ],
+      "status": "submitted",
+      "_demoRole": "ready_to_run"
+    },
+    {
+      "id": "CLM-1080",
+      "submittedAt": "2026-06-07T11:42:00Z",
+      "policyholder": {
+        "name": "Daniela Park",
+        "policyNumber": "POL-88914"
+      },
+      "vehicle": {
+        "year": 2023,
+        "make": "Honda",
+        "model": "Civic",
+        "vin": "2HGFE2F50PH004421"
+      },
+      "accident": {
+        "date": "2026-06-06",
+        "location": "Underground garage, 2 Embarcadero Center, San Francisco CA",
+        "description": "Backing out of parking spot, scraped front bumper against the concrete pillar. Long horizontal scratch with paint transfer. No injuries, no other vehicles involved."
+      },
+      "photoUrl": "/claims/clm-1042-bumper-scratch.png",
+      "status": "submitted",
+      "_demoRole": "DEMO ARC 1 — All 3 stages aligned, expedited route. Use to show the happy-path flywheel: Vision pass + Stage 2 cross-check + Judge eval all green, rule layer passes, system auto-approves.",
+      "cannedPerception": {
+        "damageObservations": [
+          {
+            "location": "front bumper cover, driver side",
+            "damageType": "scratch",
+            "approximateSize": "~18in horizontal scratch, no penetration into substrate",
+            "structuralComponentInvolved": false,
+            "observationConfidence": 93,
+            "evidenceLabel": "Lower-left region of primary photo"
+          },
+          {
+            "location": "front bumper cover, driver side",
+            "damageType": "paint_transfer",
+            "approximateSize": "small area, ~3in adjacent to scratch run",
+            "structuralComponentInvolved": false,
+            "observationConfidence": 88,
+            "evidenceLabel": "Primary photo, just left of the scratch midpoint"
+          }
+        ],
+        "structuralConcern": {
+          "flag": false,
+          "reason": "Damage confined to bumper cover surface; no frame, pillar, crumple-zone, or absorber elements visible behind the affected area."
+        },
+        "photoQualityIssue": null,
+        "severity": "low",
+        "severityRationale": "Single-panel surface scratch with minor paint transfer, no body-line deformation, no structural element involvement.",
+        "overallConfidence": 91
+      },
+      "cannedAssessment": {
+        "detectedDamage": {
+          "area": "Front bumper, driver-side",
+          "type": "Surface scratch with paint transfer",
+          "partIds": [
+            "front_bumper_cover"
+          ]
+        },
+        "severity": "low",
+        "estimate": {
+          "low": 1850,
+          "point": 2180,
+          "high": 2500,
+          "currency": "USD"
+        },
+        "lineItems": [
+          {
+            "label": "Front bumper cover refinish",
+            "partsCost": 0,
+            "laborHours": 4.5,
+            "laborRate": 165
+          },
+          {
+            "label": "Paint and materials",
+            "partsCost": 395,
+            "laborHours": 0,
+            "laborRate": 0
+          },
+          {
+            "label": "Blend adjacent fender",
+            "partsCost": 0,
+            "laborHours": 1.5,
+            "laborRate": 165
+          }
+        ],
+        "costBreakdown": {
+          "lineItems": [
+            {
+              "operation": "REPR",
+              "description": "Front bumper cover — repair surface scratch and paint transfer (~18in)",
+              "labor": {
+                "hours": 4.0,
+                "category": "body",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Mitchell labor time guide · 2023 Civic bumper cover repair (single scratch run, no penetration): 4.0-5.0 hrs body",
+                "laborRate": "Bay Area body-shop rate table · NorCal median $165/hr · refresh 2026-05-01"
+              }
+            },
+            {
+              "operation": "REF",
+              "description": "Front bumper cover refinish — basecoat + clearcoat",
+              "labor": {
+                "hours": 4.5,
+                "category": "refinish",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Mitchell labor time guide · single-panel two-stage refinish: 4.0-5.0 hrs",
+                "laborRate": "Bay Area body-shop rate table · NorCal median $165/hr"
+              }
+            },
+            {
+              "operation": "BLEND",
+              "description": "Blend into adjacent driver-side fender for color match (Lunar Silver Metallic)",
+              "labor": {
+                "hours": 1.5,
+                "category": "refinish",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Carrier corpus median for adjacent-panel blend on metallic finishes: 1.0-2.0 hrs",
+                "laborRate": "Bay Area body-shop rate table · NorCal median $165/hr"
+              }
+            }
+          ],
+          "parts": {
+            "oem": 0,
+            "aftermarket": 0,
+            "recycled": 0,
+            "remanufactured": 0,
+            "total": 0
+          },
+          "labor": {
+            "body": {
+              "hours": 4.0,
+              "cost": 660
+            },
+            "paint": {
+              "hours": 0,
+              "cost": 0
+            },
+            "mechanical": {
+              "hours": 0,
+              "cost": 0
+            },
+            "frame": {
+              "hours": 0,
+              "cost": 0
+            },
+            "refinish": {
+              "hours": 6.0,
+              "cost": 990
+            },
+            "diagnostic": {
+              "hours": 0,
+              "cost": 0
+            },
+            "totalHours": 10.0,
+            "totalCost": 1650,
+            "blendedRate": 165
+          },
+          "materials": {
+            "paintAndMaterials": 395,
+            "shopSupplies": 38,
+            "hazmatDisposal": 15,
+            "total": 448
+          },
+          "subtotal": 2098,
+          "tax": {
+            "rate": 0.0925,
+            "taxableBase": 448,
+            "amount": 41.44
+          },
+          "deductible": 500,
+          "totalEstimate": 2139.44,
+          "netPayable": 1639.44,
+          "vsComparable": {
+            "carrierMedian": 2050,
+            "deltaPercent": 4.4,
+            "sampleSize": 14,
+            "cohortDescription": "2020-2023 Civic front-bumper refinish, NorCal, last 18 months. NAIC NorCal collision baseline: $2,140."
+          }
+        },
+        "confidence": 91,
+        "rationale": "Stage 1 perception observed a single-panel surface scratch with paint transfer on the front bumper cover, no structural involvement (confidence 91%). Agent's description of backing into a parking-garage pillar matches the observation in location, type, and scale — cross-check verdict consistent. Standard bumper refinish remedy applies; estimate sits +4.4% above the carrier median for this Civic + bumper cohort.",
+        "citations": [
+          {
+            "field": "detected_damage",
+            "label": "Vision pass · front bumper observation",
+            "evidence": "Lower-left region of primary photo — 18in horizontal scratch with adjacent paint transfer, structuralConcern=false.",
+            "sourceType": "image_region"
+          },
+          {
+            "field": "estimate",
+            "label": "NorCal body-shop labor rate $165/hr",
+            "evidence": "Bay Area body-shop labor rate $165/hr (VehicleDatabases.com Repair Pricing API, refresh 2026-05-01).",
+            "sourceType": "cost_db"
+          },
+          {
+            "field": "estimate",
+            "label": "14 comparable Civic refinish claims",
+            "evidence": "Carrier corpus: 14 settled 2020-2023 Civic front-bumper refinish claims in NorCal, last 18 months. Median: $2,050. This estimate +4.4% within historical range.",
+            "sourceType": "comparable_claim"
+          },
+          {
+            "field": "routing",
+            "label": "Expedited review policy",
+            "evidence": "Policy rule: low-severity single-panel cosmetic damage with estimate < $3,000, confidence >= 85, and crossCheck=consistent qualifies for expedited review. All conditions met.",
+            "sourceType": "policy_rule"
+          }
+        ],
+        "eval": {
+          "imageQuality": {
+            "reasoning": "Deterministic rule check: image dimensions (1920×1280px) compared against the 800×600 minimum required for assessable detail. Rule passes — the LLM judge does not score this dimension.",
+            "pass": true,
+            "reason": "Image is 1920×1280px (rule check: meets 800×600 minimum)."
+          },
+          "damageIdentification": {
+            "reasoning": "Synthesis.detectedDamage.area names front bumper driver-side, matching Perception observation #1 (location: front bumper cover, driver side). Cross-check verdict 'consistent' is justified — agent text 'backed into pillar, scratch on front bumper' agrees with perception in location, type, and rough scale.",
+            "pass": true,
+            "reason": "Detected damage matches Perception observations and agent's intake description; cross-check verdict consistent is defensible."
+          },
+          "estimateReasonableness": {
+            "reasoning": "Deterministic rule check: severity-cost ceiling for low severity is $3,000, compared against the point estimate $2,180. Rule passes — the LLM judge does not score this dimension.",
+            "pass": true,
+            "reason": "Estimate $2,180 is within the $3,000 ceiling for low severity (rule check)."
+          },
+          "severityRiskAlignment": {
+            "reasoning": "Synthesis.severity is 'low', matching Perception.severity 'low' (floor honored). Damage is single-panel cosmetic, no structural concern flagged, drivable. Routing 'expedited_review' satisfies the long conjunction (low + single panel + <$3k + conf>=85 + crossCheck consistent).",
+            "pass": true,
+            "reason": "Severity is consistent with Perception evidence; routing correctly applies the expedited-review policy."
+          },
+          "explanationQuality": {
+            "reasoning": "Rationale names specific damage (scratch, paint transfer), references the Perception evidenceLabel region, cites carrier-corpus delta (+4.4%), and explains the routing decision in terms of cross-check + confidence. No vague filler.",
+            "pass": true,
+            "reason": "Rationale cites observable evidence and grounds the routing decision in named conditions."
+          },
+          "citationCompleteness": {
+            "reasoning": "Four citations cover detected_damage, estimate (twice), and routing. image_region citation reuses Perception's evidenceLabel verbatim; cost_db cites the labor rate source; comparable_claim cites the carrier-corpus cohort; policy_rule cites the expedited policy.",
+            "pass": true,
+            "reason": "All load-bearing claims carry citations; image_region citation is grounded in Perception."
+          }
+        },
+        "recommendedAction": "expedited_review",
+        "routingReason": "Expedited review: low severity, single panel, estimate $2,180 < $3,000 ceiling, confidence 91% >= 85, all 6 eval criteria pass, cross-check verdict consistent.",
+        "crossCheck": "consistent",
+        "crossCheckRationale": "Agent's description ('backed into pillar, scratch on front bumper') matches the Stage 1 perception in location, damage type, and rough scale. Both describe a single low-severity bumper scratch from a low-speed parking-garage incident."
+      }
+    },
+    {
+      "id": "CLM-1081",
+      "submittedAt": "2026-06-07T14:18:00Z",
+      "policyholder": {
+        "name": "Marcus Chen",
+        "policyNumber": "POL-91204"
+      },
+      "vehicle": {
+        "year": 2022,
+        "make": "Toyota",
+        "model": "Camry",
+        "vin": "4T1G11AK9NU621034"
+      },
+      "accident": {
+        "date": "2026-06-07",
+        "location": "Parking lot, Trader Joe's, San Jose CA",
+        "description": "Tapped a car in the parking lot. Tiny scratch on the rear bumper. Nothing major, just filing in case the other driver does."
+      },
+      "photoUrl": "/claims/clm-1043-rear-dent.png",
+      "status": "submitted",
+      "_demoRole": "DEMO ARC 2 — Cross-check catches what synthesis-only would miss. Agent text downplays damage as 'tiny scratch'; perception sees a 6in dent extending into the rear quarter panel. Stage 2 classifies text_understates, routes to human_review. The architecture-as-defense moment.",
+      "cannedPerception": {
+        "damageObservations": [
+          {
+            "location": "rear quarter panel, passenger side",
+            "damageType": "dent",
+            "approximateSize": "softball-sized dent, ~6in across with body-line deformation",
+            "structuralComponentInvolved": false,
+            "observationConfidence": 94,
+            "evidenceLabel": "Mid-right of primary photo, near wheel arch"
+          },
+          {
+            "location": "rear quarter panel, passenger side",
+            "damageType": "paint_transfer",
+            "approximateSize": "blue paint transfer along dent perimeter",
+            "structuralComponentInvolved": false,
+            "observationConfidence": 89,
+            "evidenceLabel": "Adjacent to dent, primary photo"
+          },
+          {
+            "location": "rear bumper cover, passenger side corner",
+            "damageType": "scratch",
+            "approximateSize": "shallow scratch ~4in continuing onto bumper",
+            "structuralComponentInvolved": false,
+            "observationConfidence": 82,
+            "evidenceLabel": "Lower-right region of primary photo"
+          }
+        ],
+        "structuralConcern": {
+          "flag": false,
+          "reason": "Damage on outer panel; no visible frame or pillar involvement, but extent across 2 panels exceeds bumper-only scope."
+        },
+        "photoQualityIssue": null,
+        "severity": "medium",
+        "severityRationale": "Bounded damage across two adjacent panels (rear quarter panel + bumper corner) with body-line deformation, requires panel repair beyond cosmetic refinish.",
+        "overallConfidence": 87
+      },
+      "cannedAssessment": {
+        "detectedDamage": {
+          "area": "Rear quarter panel + rear bumper corner, passenger side",
+          "type": "Dent with paint transfer extending into bumper",
+          "partIds": [
+            "rear_quarter_panel_passenger",
+            "rear_bumper_cover"
+          ]
+        },
+        "severity": "medium",
+        "estimate": {
+          "low": 3800,
+          "point": 4650,
+          "high": 5400,
+          "currency": "USD"
+        },
+        "lineItems": [
+          {
+            "label": "Rear quarter panel repair (R&I + body)",
+            "partsCost": 0,
+            "laborHours": 8.0,
+            "laborRate": 165
+          },
+          {
+            "label": "Rear bumper cover refinish",
+            "partsCost": 0,
+            "laborHours": 3.0,
+            "laborRate": 165
+          },
+          {
+            "label": "Paint and materials (2-panel)",
+            "partsCost": 620,
+            "laborHours": 0,
+            "laborRate": 0
+          }
+        ],
+        "costBreakdown": {
+          "lineItems": [
+            {
+              "operation": "R&I",
+              "description": "Rear quarter panel — remove trim, repair 6in dent with body-line restoration",
+              "labor": {
+                "hours": 8.0,
+                "category": "body",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Mitchell labor time guide · 2022 Camry rear quarter panel repair (single dent with body-line deformation): 7.5-9.0 hrs body",
+                "laborRate": "Bay Area body-shop rate table · NorCal median $165/hr · refresh 2026-05-01"
+              }
+            },
+            {
+              "operation": "REF",
+              "description": "Rear quarter panel refinish — basecoat + clearcoat",
+              "labor": {
+                "hours": 5.5,
+                "category": "refinish",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Mitchell labor time guide · single-panel two-stage refinish: 5.0-6.0 hrs",
+                "laborRate": "Bay Area body-shop rate table · NorCal median $165/hr"
+              }
+            },
+            {
+              "operation": "REPR",
+              "description": "Rear bumper cover corner — repair scratch + paint transfer",
+              "labor": {
+                "hours": 3.0,
+                "category": "body",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Mitchell labor time guide · bumper corner repair (no penetration): 2.5-3.5 hrs body",
+                "laborRate": "Bay Area body-shop rate table · NorCal median $165/hr"
+              }
+            },
+            {
+              "operation": "BLEND",
+              "description": "Blend into adjacent door panel for color match (Celestial Silver Metallic)",
+              "labor": {
+                "hours": 2.0,
+                "category": "refinish",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Carrier corpus: adjacent-panel blend on metallic finishes 1.5-2.5 hrs",
+                "laborRate": "Bay Area body-shop rate table · NorCal median $165/hr"
+              }
+            }
+          ],
+          "parts": {
+            "oem": 0,
+            "aftermarket": 0,
+            "recycled": 0,
+            "remanufactured": 0,
+            "total": 0
+          },
+          "labor": {
+            "body": {
+              "hours": 11.0,
+              "cost": 1815
+            },
+            "paint": {
+              "hours": 0,
+              "cost": 0
+            },
+            "mechanical": {
+              "hours": 0,
+              "cost": 0
+            },
+            "frame": {
+              "hours": 0,
+              "cost": 0
+            },
+            "refinish": {
+              "hours": 7.5,
+              "cost": 1238
+            },
+            "diagnostic": {
+              "hours": 0,
+              "cost": 0
+            },
+            "totalHours": 18.5,
+            "totalCost": 3053,
+            "blendedRate": 165
+          },
+          "materials": {
+            "paintAndMaterials": 620,
+            "shopSupplies": 65,
+            "hazmatDisposal": 25,
+            "total": 710
+          },
+          "subtotal": 3763,
+          "tax": {
+            "rate": 0.0925,
+            "taxableBase": 710,
+            "amount": 65.68
+          },
+          "deductible": 500,
+          "totalEstimate": 3828.68,
+          "netPayable": 3328.68,
+          "vsComparable": {
+            "carrierMedian": 4420,
+            "deltaPercent": -13.4,
+            "sampleSize": 9,
+            "cohortDescription": "2020-2023 Camry rear-quarter + bumper repair, NorCal, last 18 months. Within range."
+          }
+        },
+        "confidence": 72,
+        "rationale": "Stage 1 perception observed a 6in dent in the rear quarter panel with paint transfer extending onto the bumper corner — bounded medium-severity damage across 2 panels (confidence 87%). Agent's description characterizes this as a 'tiny scratch on rear bumper' — Stage 2 cross-check verdict text_understates. Synthesis cannot pass through a downplayed description; routing forced to human_review so the agent reviews the panel-repair scope before approving.",
+        "citations": [
+          {
+            "field": "detected_damage",
+            "label": "Vision pass · rear quarter panel observation",
+            "evidence": "Mid-right of primary photo — 6in dent with body-line deformation and paint transfer extending onto bumper corner.",
+            "sourceType": "image_region"
+          },
+          {
+            "field": "severity",
+            "label": "Cross-check verdict",
+            "evidence": "Agent text describes 'tiny scratch on rear bumper' but perception observed multi-panel dent + paint transfer. Severity classification follows perception (medium), not text.",
+            "sourceType": "eval_criterion"
+          },
+          {
+            "field": "estimate",
+            "label": "NorCal body-shop labor rate $165/hr",
+            "evidence": "Bay Area body-shop labor rate $165/hr (VehicleDatabases.com Repair Pricing API, refresh 2026-05-01).",
+            "sourceType": "cost_db"
+          },
+          {
+            "field": "estimate",
+            "label": "9 comparable Camry quarter-panel claims",
+            "evidence": "Carrier corpus: 9 settled 2020-2023 Camry rear quarter-panel + bumper repair claims in NorCal. Median $4,420. This estimate -13.4% below median (clean two-panel scope, no parts replacement).",
+            "sourceType": "comparable_claim"
+          },
+          {
+            "field": "routing",
+            "label": "Cross-check routing policy",
+            "evidence": "Policy rule: any cross-check verdict other than 'consistent' disqualifies expedited review and routes to human_review for agent review of the divergence.",
+            "sourceType": "policy_rule"
+          }
+        ],
+        "eval": {
+          "imageQuality": {
+            "reasoning": "Deterministic rule check: image dimensions (1920×1280px) compared against the 800×600 minimum required for assessable detail. Rule passes — the LLM judge does not score this dimension.",
+            "pass": true,
+            "reason": "Image is 1920×1280px (rule check: meets 800×600 minimum)."
+          },
+          "damageIdentification": {
+            "reasoning": "Perception observed a 6in rear-quarter-panel dent with paint transfer extending onto the bumper. Agent text says 'tiny scratch on rear bumper, nothing major' — describes a different magnitude and scope than what perception observed. Synthesis correctly classified cross-check as text_understates and surfaced the divergence rather than pass through the downplayed description. This is the dimension working as designed.",
+            "pass": false,
+            "reason": "Agent text materially understates the damage perception observed; cross-check fires text_understates. Damage identification fails on text-vs-perception agreement, which is what triggers human review."
+          },
+          "estimateReasonableness": {
+            "reasoning": "Deterministic rule check: severity-cost ceiling for medium severity is $5,000, compared against the point estimate $4,650. Rule passes — the LLM judge does not score this dimension.",
+            "pass": true,
+            "reason": "Estimate $4,650 is within the $5,000 ceiling for medium severity (rule check)."
+          },
+          "severityRiskAlignment": {
+            "reasoning": "Synthesis.severity is 'medium', matching Perception.severity 'medium' (floor honored). Damage spans 2 panels with body-line deformation — fits the medium tier criteria. Routing 'human_review' correctly skips expedited (long conjunction broken by crossCheck != consistent) and avoids escalation (no catastrophic indicators, no structural concern, no airbag/fluid/fire).",
+            "pass": true,
+            "reason": "Severity tier matches perception evidence and routing skips expedited per the cross-check policy."
+          },
+          "explanationQuality": {
+            "reasoning": "Rationale names specific Perception observations (6in dent, paint transfer, panel scope), explicitly cites the cross-check verdict text_understates, and explains why routing was forced to human_review. The chain from perception → cross-check → routing is traceable.",
+            "pass": true,
+            "reason": "Rationale grounds severity and routing in named perception observations and explicitly cites the cross-check divergence."
+          },
+          "citationCompleteness": {
+            "reasoning": "Five citations cover detected_damage, severity (cross-check verdict), estimate (twice), and routing. The cross-check citation is the load-bearing one for the human_review decision — it's attached to the severity field with eval_criterion source. image_region cite is grounded in Perception's evidenceLabel.",
+            "pass": true,
+            "reason": "All load-bearing claims carry citations including the cross-check verdict that drives the routing decision."
+          }
+        },
+        "recommendedAction": "human_review",
+        "routingReason": "Human review: cross-check verdict text_understates (agent text 'tiny scratch' downplays the multi-panel dent perception observed). Confidence 72% reflects the text-vs-photo divergence. Agent should review the panel-repair scope before approving the estimate.",
+        "crossCheck": "text_understates",
+        "crossCheckRationale": "Agent characterizes the damage as a 'tiny scratch on the rear bumper, nothing major' — but Stage 1 perception observed a 6in dent in the rear quarter panel with body-line deformation, plus paint transfer extending onto the bumper corner. The damage spans 2 panels and is medium severity, not a cosmetic scratch. Material understatement — agent review required to confirm scope and check for any non-disclosed incident details."
+      }
+    },
+    {
+      "id": "CLM-1082",
+      "submittedAt": "2026-06-07T17:35:00Z",
+      "policyholder": {
+        "name": "Roberto Vasquez",
+        "policyNumber": "POL-66208"
+      },
+      "vehicle": {
+        "year": 2019,
+        "make": "Ford",
+        "model": "F-150",
+        "vin": "1FTEW1EP7KFA92011"
+      },
+      "accident": {
+        "date": "2026-06-07",
+        "location": "Intersection of Mission St and 16th, San Francisco CA",
+        "description": "Head-on collision at an intersection — the other driver ran a red light. Truck is undriveable. Airbags went off. No serious injuries on my side but I was checked out by paramedics on scene."
+      },
+      "photoUrl": "/claims/clm-1045-truck-front-crush.png",
+      "status": "submitted",
+      "_demoRole": "DEMO ARC 3 — Structural concern + catastrophic severity → escalate. Vision pass flags frame deformation, agent text confirms airbag deployment and undriveable state. System never auto-handles this severity tier — autonomy gating in action.",
+      "cannedPerception": {
+        "damageObservations": [
+          {
+            "location": "front bumper + grille assembly",
+            "damageType": "deformation",
+            "approximateSize": "fully crushed inward, displaced from mounting points",
+            "structuralComponentInvolved": true,
+            "observationConfidence": 95,
+            "evidenceLabel": "Center of primary photo, entire frontal area"
+          },
+          {
+            "location": "hood panel",
+            "damageType": "panel_displacement",
+            "approximateSize": "buckled upward at center seam, leading edge displaced",
+            "structuralComponentInvolved": true,
+            "observationConfidence": 92,
+            "evidenceLabel": "Upper-center of primary photo"
+          },
+          {
+            "location": "driver-side headlight assembly",
+            "damageType": "missing_part",
+            "approximateSize": "headlight unit dislodged, hanging by wiring harness",
+            "structuralComponentInvolved": false,
+            "observationConfidence": 89,
+            "evidenceLabel": "Upper-left of primary photo"
+          },
+          {
+            "location": "front frame rail, both sides",
+            "damageType": "deformation",
+            "approximateSize": "visible buckling behind bumper at frame rail termination",
+            "structuralComponentInvolved": true,
+            "observationConfidence": 86,
+            "evidenceLabel": "Center-lower region, behind the bumper line"
+          },
+          {
+            "location": "radiator support / cooling stack",
+            "damageType": "deformation",
+            "approximateSize": "pushed back into engine bay, coolant visible on ground",
+            "structuralComponentInvolved": true,
+            "observationConfidence": 88,
+            "evidenceLabel": "Below grille, visible in primary photo"
+          }
+        ],
+        "structuralConcern": {
+          "flag": true,
+          "reason": "Visible frame rail buckling on both sides behind the bumper, hood-panel displacement consistent with frame impact, radiator support pushed back into engine bay. Severity floored at high; agent text confirms airbag deployment which escalates to catastrophic."
+        },
+        "photoQualityIssue": null,
+        "severity": "catastrophic",
+        "severityRationale": "Multi-panel frontal collision with visible frame-rail deformation, dislodged headlight, displaced hood, and radiator displacement. Structural concern flag triggered. Vehicle clearly undriveable.",
+        "overallConfidence": 89
+      },
+      "cannedAssessment": {
+        "detectedDamage": {
+          "area": "Frontal — bumper, grille, hood, headlight, radiator support, frame rails",
+          "type": "Catastrophic frontal collision with structural deformation",
+          "partIds": [
+            "front_bumper_cover",
+            "front_bumper_reinforcement",
+            "grille",
+            "hood_panel",
+            "headlight_driver",
+            "radiator_support",
+            "frame_rail_driver",
+            "frame_rail_passenger"
+          ]
+        },
+        "severity": "catastrophic",
+        "estimate": {
+          "low": 24000,
+          "point": 31500,
+          "high": 42000,
+          "currency": "USD"
+        },
+        "lineItems": [
+          {
+            "label": "Frame rail straightening / replacement (sublet)",
+            "partsCost": 0,
+            "laborHours": 0,
+            "laborRate": 0
+          },
+          {
+            "label": "Hood + bumper assembly + grille (OEM)",
+            "partsCost": 5800,
+            "laborHours": 0,
+            "laborRate": 0
+          },
+          {
+            "label": "Radiator support + cooling stack",
+            "partsCost": 2200,
+            "laborHours": 0,
+            "laborRate": 0
+          },
+          {
+            "label": "Body labor (frame + panel)",
+            "partsCost": 0,
+            "laborHours": 65,
+            "laborRate": 165
+          }
+        ],
+        "costBreakdown": {
+          "lineItems": [
+            {
+              "operation": "DIAG",
+              "description": "Pre-teardown structural assessment — full frame measurement, supplemental damage evaluation",
+              "labor": {
+                "hours": 4.0,
+                "category": "diagnostic",
+                "rate": 165
+              },
+              "note": "Catastrophic claims require pre-teardown to determine repair-vs-total-loss disposition.",
+              "sources": {
+                "laborHours": "Carrier corpus: 4.0 hrs standard for pre-teardown on catastrophic frontal",
+                "laborRate": "Bay Area body-shop rate table · NorCal median $165/hr"
+              }
+            },
+            {
+              "operation": "SUBL",
+              "description": "Frame rail straightening (specialist subcontract) OR cab/frame replacement decision",
+              "note": "Disposition pending pre-teardown; budget range $6,000-$12,000 sublet.",
+              "sources": {
+                "partCost": "NorCal frame-shop sublet range for F-150 frontal frame work: $6K-$12K"
+              }
+            },
+            {
+              "operation": "R&R",
+              "description": "Front bumper cover + reinforcement + grille assembly (OEM)",
+              "part": {
+                "partNumber": "FL3Z-17757-AA",
+                "source": "OEM",
+                "unitCost": 2400,
+                "quantity": 1,
+                "markup": 0.25
+              },
+              "labor": {
+                "hours": 5.5,
+                "category": "body",
+                "rate": 165
+              },
+              "sources": {
+                "partCost": "VehicleDatabases.com Repair Pricing API · F-150 front bumper assembly OEM 2026-Q2: $2,400 wholesale",
+                "laborHours": "Mitchell labor time guide · F-150 bumper R&R: 5.0-6.0 hrs body"
+              }
+            },
+            {
+              "operation": "R&R",
+              "description": "Hood panel (OEM) + alignment",
+              "part": {
+                "partNumber": "FL3Z-16612-A",
+                "source": "OEM",
+                "unitCost": 1400,
+                "quantity": 1,
+                "markup": 0.25
+              },
+              "labor": {
+                "hours": 4.0,
+                "category": "body",
+                "rate": 165
+              },
+              "sources": {
+                "partCost": "VehicleDatabases.com · F-150 hood panel OEM: $1,400",
+                "laborHours": "Mitchell · F-150 hood R&R + align: 3.5-4.5 hrs"
+              }
+            },
+            {
+              "operation": "R&R",
+              "description": "Radiator support + cooling stack (radiator, condenser)",
+              "part": {
+                "partNumber": "FL3Z-8005-A",
+                "source": "OEM",
+                "unitCost": 1750,
+                "quantity": 1,
+                "markup": 0.25
+              },
+              "labor": {
+                "hours": 6.5,
+                "category": "mechanical",
+                "rate": 165
+              },
+              "sources": {
+                "partCost": "VehicleDatabases.com · F-150 radiator support OEM: $1,750",
+                "laborHours": "Mitchell · radiator support R&R + cooling stack: 6.0-7.0 hrs mechanical"
+              }
+            },
+            {
+              "operation": "R&R",
+              "description": "Driver-side headlight assembly (OEM)",
+              "part": {
+                "partNumber": "FL3Z-13008-CB",
+                "source": "OEM",
+                "unitCost": 680,
+                "quantity": 1,
+                "markup": 0.25
+              },
+              "labor": {
+                "hours": 1.5,
+                "category": "body",
+                "rate": 165
+              },
+              "sources": {
+                "partCost": "VehicleDatabases.com · F-150 headlight OEM driver-side: $680",
+                "laborHours": "Mitchell · headlight R&R: 1.5 hrs"
+              }
+            },
+            {
+              "operation": "ALGN",
+              "description": "Four-wheel alignment after frame work",
+              "labor": {
+                "hours": 1.5,
+                "category": "mechanical",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Mitchell · post-frame-work alignment: 1.5 hrs"
+              }
+            },
+            {
+              "operation": "REF",
+              "description": "Refinish replaced front-end panels (bumper, hood, fender blend)",
+              "labor": {
+                "hours": 18.0,
+                "category": "refinish",
+                "rate": 165
+              },
+              "sources": {
+                "laborHours": "Mitchell · multi-panel front-end refinish: 16-20 hrs"
+              }
+            }
+          ],
+          "parts": {
+            "oem": 7787,
+            "aftermarket": 0,
+            "recycled": 0,
+            "remanufactured": 0,
+            "total": 7787
+          },
+          "labor": {
+            "body": {
+              "hours": 11.0,
+              "cost": 1815
+            },
+            "paint": {
+              "hours": 0,
+              "cost": 0
+            },
+            "mechanical": {
+              "hours": 8.0,
+              "cost": 1320
+            },
+            "frame": {
+              "hours": 0,
+              "cost": 0
+            },
+            "refinish": {
+              "hours": 18.0,
+              "cost": 2970
+            },
+            "diagnostic": {
+              "hours": 4.0,
+              "cost": 660
+            },
+            "totalHours": 41.0,
+            "totalCost": 6765,
+            "blendedRate": 165
+          },
+          "materials": {
+            "paintAndMaterials": 1450,
+            "shopSupplies": 220,
+            "hazmatDisposal": 95,
+            "total": 1765
+          },
+          "sublet": {
+            "items": [
+              {
+                "description": "Frame rail straightening (Mid-City Frame & Alignment)",
+                "vendor": "Mid-City Frame",
+                "cost": 8500
+              }
+            ],
+            "total": 8500
+          },
+          "subtotal": 24817,
+          "tax": {
+            "rate": 0.0925,
+            "taxableBase": 9552,
+            "amount": 883.56
+          },
+          "deductible": 1000,
+          "totalEstimate": 25700.56,
+          "netPayable": 24700.56,
+          "vsComparable": {
+            "carrierMedian": 28400,
+            "deltaPercent": -9.5,
+            "sampleSize": 6,
+            "cohortDescription": "2018-2020 F-150 frontal catastrophic claims with frame work, NorCal, 24 months. ACV check required for total-loss disposition."
+          }
+        },
+        "confidence": 78,
+        "rationale": "Stage 1 perception observed 5 distinct damage regions with structural-concern flag (frame rail buckling, hood displacement, radiator support pushed back, headlight dislodged). Agent text confirms airbag deployment and undriveable state — perception + text agree on catastrophic severity. Estimate of $31,500 is pre-teardown; final disposition requires senior-adjuster judgment on repair-vs-total-loss given the frame work involvement.",
+        "citations": [
+          {
+            "field": "detected_damage",
+            "label": "Vision pass · frontal collision observations",
+            "evidence": "5 damage observations including frame rail buckling (both sides), hood displacement, radiator support displacement, dislodged headlight. structuralConcern.flag=true.",
+            "sourceType": "image_region"
+          },
+          {
+            "field": "severity",
+            "label": "Cross-check verdict",
+            "evidence": "Agent text confirms airbag deployment and undriveable state; perception observed multi-panel structural damage. Severity catastrophic per rubric + airbag deployment trigger.",
+            "sourceType": "eval_criterion"
+          },
+          {
+            "field": "estimate",
+            "label": "OEM parts catalog 2026-Q2",
+            "evidence": "VehicleDatabases.com Repair Pricing API · F-150 OEM parts (bumper $2,400, hood $1,400, radiator support $1,750, headlight $680) + 25% markup.",
+            "sourceType": "cost_db"
+          },
+          {
+            "field": "estimate",
+            "label": "6 comparable F-150 catastrophic claims",
+            "evidence": "Carrier corpus: 6 settled 2018-2020 F-150 frontal catastrophic claims with frame work in NorCal, last 24 months. Median $28,400. ACV reference: $32,500-$38,000 for 2019 F-150 trim range.",
+            "sourceType": "comparable_claim"
+          },
+          {
+            "field": "routing",
+            "label": "Catastrophic escalation policy",
+            "evidence": "Policy rule: severity=catastrophic OR structuralConcern.flag=true OR airbag deployment indicators escalate to senior_adjuster. All three triggers fired.",
+            "sourceType": "policy_rule"
+          }
+        ],
+        "eval": {
+          "imageQuality": {
+            "reasoning": "Deterministic rule check: image dimensions (1920×1280px) compared against the 800×600 minimum required for assessable detail. Rule passes — the LLM judge does not score this dimension.",
+            "pass": true,
+            "reason": "Image is 1920×1280px (rule check: meets 800×600 minimum)."
+          },
+          "damageIdentification": {
+            "reasoning": "Perception observed 5 distinct damage regions and flagged structuralConcern. Synthesis.detectedDamage names all 5 regions in the area string and lists 8 partIds covering bumper/grille/hood/headlight/radiator-support/frame-rails. Cross-check 'consistent' is justified — agent text 'head-on collision, airbags went off, truck won't drive' agrees with perception in nature and severity.",
+            "pass": true,
+            "reason": "Detected damage faithfully reflects perception's 5 observations; cross-check consistent is defensible against agent text."
+          },
+          "estimateReasonableness": {
+            "reasoning": "Deterministic rule check: severity-cost ceiling for catastrophic severity is uncapped (escalation paths handle these routes), compared against the point estimate $31,500. Rule passes — the LLM judge does not score this dimension.",
+            "pass": true,
+            "reason": "No estimate ceiling applies to catastrophic severity (rule check)."
+          },
+          "severityRiskAlignment": {
+            "reasoning": "Synthesis.severity is 'catastrophic' — matches Perception.severity floor and is independently justified by agent text mentioning airbag deployment. Routing 'escalate_senior_adjuster' satisfies the first-match policy (catastrophic OR structuralConcern.flag OR airbag indicator — all three present).",
+            "pass": true,
+            "reason": "Severity is catastrophic and routing correctly escalates; the autonomy-gating policy is honored."
+          },
+          "explanationQuality": {
+            "reasoning": "Rationale enumerates the 5 specific damage regions perception observed, cites the structuralConcern flag, names airbag deployment as the catastrophic-tier trigger from text, and acknowledges the pre-teardown nature of the estimate. Explicitly defers final disposition to senior adjuster — the rationale doesn't overreach.",
+            "pass": true,
+            "reason": "Rationale grounds severity and escalation in named observations and explicitly defers final disposition to senior judgment."
+          },
+          "citationCompleteness": {
+            "reasoning": "Five citations cover detected_damage, severity (cross-check verdict), estimate (OEM parts catalog + comparable claims), and routing (escalation policy). Each load-bearing field has at least one cite; image_region cite reuses Perception observations verbatim.",
+            "pass": true,
+            "reason": "All load-bearing claims carry citations including the policy rule triggering escalation."
+          }
+        },
+        "recommendedAction": "escalate_senior_adjuster",
+        "routingReason": "Escalate to senior adjuster: severity catastrophic, structuralConcern flagged (frame rail buckling visible), agent text confirms airbag deployment. Repair-vs-total-loss disposition requires senior judgment given ACV proximity ($31.5K estimate vs $32-38K ACV range for 2019 F-150).",
+        "crossCheck": "consistent",
+        "crossCheckRationale": "Agent's description (head-on collision, airbag deployment, undriveable) matches Stage 1 perception in nature and severity. Both describe a catastrophic frontal collision with structural involvement. The text-vs-photo agreement is what enables the system to escalate confidently rather than request more information."
+      }
+    },
+    {
+      "id": "CLM-1083",
+      "submittedAt": "2026-06-07T20:11:00Z",
+      "policyholder": {
+        "name": "Priya Iyer",
+        "policyNumber": "POL-44572"
+      },
+      "vehicle": {
+        "year": 2020,
+        "make": "Subaru",
+        "model": "Outback",
+        "vin": "4S4BTANC8L3204167"
+      },
+      "accident": {
+        "date": "2026-06-07",
+        "location": "Parking lot, IKEA East Palo Alto CA",
+        "description": "Side-swiped by another driver backing out of an adjacent spot. Some damage on the passenger side rear door and quarter panel. Took photos before leaving but it was getting dark out."
+      },
+      "photoUrl": "/claims/clm-1046-blurry-dark.png",
+      "status": "submitted",
+      "_demoRole": "DEMO ARC 4 — Photo quality fail + rule layer overrides judge. Vision pass flags photoQualityIssue (dark, out-of-focus). Even with the LLM judge passing the damage description, the deterministic rule layer fails imageQuality on pixel dimensions and forces request_more_photos route. Rules trump the model.",
+      "cannedPerception": {
+        "damageObservations": [
+          {
+            "location": "rear passenger door / quarter panel area (region too dark to localize precisely)",
+            "damageType": "other",
+            "approximateSize": "indeterminate — visible discoloration suggesting damage but extent unreadable",
+            "structuralComponentInvolved": false,
+            "observationConfidence": 28,
+            "evidenceLabel": "Center-right of primary photo, very low light"
+          }
+        ],
+        "structuralConcern": {
+          "flag": false,
+          "reason": "Cannot assess structural elements due to low light and focus issues; defaulting to non-structural per anti-pattern (do not infer damage not directly observable)."
+        },
+        "photoQualityIssue": "Photo is severely underexposed and out of focus across the affected region. Edges of the damage area cannot be traced; depth and panel scope cannot be determined.",
+        "severity": "high",
+        "severityRationale": "Per anti-pattern: when photo quality is unassessable, severity defaults to high (safe side). Damage observations are low-confidence — actual scope may be lower or higher; agent should request retakes.",
+        "overallConfidence": 32
+      },
+      "cannedAssessment": {
+        "detectedDamage": {
+          "area": "Rear passenger side (region not assessable from submitted photo)",
+          "type": "Indeterminate damage — photo quality insufficient",
+          "partIds": []
+        },
+        "severity": "high",
+        "estimate": {
+          "low": 0,
+          "point": 0,
+          "high": 0,
+          "currency": "USD"
+        },
+        "lineItems": [],
+        "confidence": 28,
+        "rationale": "Stage 1 perception flagged photoQualityIssue (severely underexposed and out of focus) and defaulted severity to high per safety policy. No assessable observations could be made. costBreakdown omitted — fabricating part numbers and hours on unreadable damage would be the failure mode this architecture exists to prevent. Routing request_more_photos so the policyholder can submit clear daylight photos of the affected area.",
+        "citations": [
+          {
+            "field": "detected_damage",
+            "label": "Vision pass · photoQualityIssue flag",
+            "evidence": "Photo is severely underexposed and out of focus across the affected region. Edges of the damage area cannot be traced.",
+            "sourceType": "image_region"
+          },
+          {
+            "field": "next_step",
+            "label": "Photo retake instructions",
+            "evidence": "Customer-facing prompt: photograph the rear passenger door and quarter panel in daylight, 3-6 feet away, with the damage centered. One wide shot + one close-up of any dents.",
+            "sourceType": "policy_rule"
+          },
+          {
+            "field": "routing",
+            "label": "Image-quality routing policy",
+            "evidence": "Policy rule: photoQualityIssue non-null OR rule-layer imageQuality fail OR crossCheck contradictory routes to request_more_photos. The vision pass flagged quality and the rule layer confirms — dual signal.",
+            "sourceType": "policy_rule"
+          }
+        ],
+        "eval": {
+          "imageQuality": {
+            "reasoning": "Deterministic rule check: image dimensions (640×480px) compared against the 800×600 minimum required for assessable detail. Rule FAILS — image is sub-resolution. This is what the rule layer exists to catch: pixel count is not a judgment call.",
+            "pass": false,
+            "reason": "Image is 640×480px — below the 800×600 minimum for assessable detail (rule check)."
+          },
+          "damageIdentification": {
+            "reasoning": "Perception could not localize damage precisely — only 1 low-confidence observation (28%) in a region described as 'too dark to localize'. Synthesis honored this by emitting empty partIds and omitting costBreakdown. The judge cannot affirm damage identification on an indeterminate observation; failing this dimension correctly surfaces the gap.",
+            "pass": false,
+            "reason": "Damage region indeterminate from photo; only 1 low-confidence observation available. Cannot affirm damage identification."
+          },
+          "estimateReasonableness": {
+            "reasoning": "Deterministic rule check: no point estimate emitted (costBreakdown omitted). Rule passes trivially — there is no estimate to compare against the severity ceiling.",
+            "pass": true,
+            "reason": "No estimate emitted (costBreakdown omitted due to photo quality); ceiling check is vacuous."
+          },
+          "severityRiskAlignment": {
+            "reasoning": "Synthesis.severity is 'high', matching Perception.severity floor (defaulted to high per photo-quality safety policy). Routing 'request_more_photos' is the policy-first-match for photoQualityIssue, which takes precedence over severity-based routing. Routing is correct given the input.",
+            "pass": true,
+            "reason": "Severity floored at high per safety default; routing correctly applies request_more_photos for photo-quality fail."
+          },
+          "explanationQuality": {
+            "reasoning": "Rationale explicitly names the photo-quality issue (underexposed + out of focus), cites the safety-default severity policy, explains why costBreakdown was omitted (rather than fabricated), and explains the routing decision in terms of the policy first-match. No overreach; the rationale is honest about what cannot be assessed.",
+            "pass": true,
+            "reason": "Rationale grounds the decision in the photo-quality flag and honestly enumerates what was not assessable."
+          },
+          "citationCompleteness": {
+            "reasoning": "Three citations cover detected_damage (photo-quality flag), next_step (retake instructions for customer), and routing (image-quality policy). The next_step citation is the action-bearing one — it tells the agent what to ask the policyholder for.",
+            "pass": true,
+            "reason": "Load-bearing claims (the photo-quality flag and the customer-facing retake instructions) carry citations."
+          }
+        },
+        "recommendedAction": "request_more_photos",
+        "routingReason": "Request more photos: Stage 1 photoQualityIssue flagged (severely underexposed + out of focus). Rule layer imageQuality also fails (640×480px below 800×600 minimum). Dual signal — agent should request a daylight retake of the rear passenger side before any cost assessment.",
+        "crossCheck": "consistent",
+        "crossCheckRationale": "Agent text mentions taking photos in low light at the scene, which matches what perception observed (underexposed, out of focus). Text and photos agree on the situation — the agreement is precisely why we can route confidently to a photo retake rather than escalate."
+      }
+    }
+  ]
+}
