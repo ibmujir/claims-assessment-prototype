@@ -17,7 +17,7 @@ import type { Claim, EvalDim } from "./types";
 // post-hoc rationalization — the judge must commit a reasoning string
 // before naming a verdict.
 //
-// Provider: Anthropic Sonnet 4.6. Stages 1 + 2 run on OpenAI gpt-5.5, so the
+// Provider: Anthropic Sonnet 4.6. Stages 1 + 2 run on OpenAI gpt-4o, so the
 // judge is in a DIFFERENT MODEL FAMILY from the writer. This is the
 // genuinely-independent grader the architecture thesis depends on — not the
 // same-family compromise we'd have if every stage shared a backbone.

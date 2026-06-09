@@ -11,7 +11,9 @@ import type {
   Severity,
 } from "./types";
 
-const SYNTHESIS_MODEL = "gpt-5.5";
+// See assess-perception.ts for the gpt-5.5 → gpt-4o rationale (reasoning-
+// token tradeoff hurt structured-output latency + reliability on V0).
+const SYNTHESIS_MODEL = "gpt-4o";
 
 // ── Stage 2: SYNTHESIS ──────────────────────────────────────────────────────
 //
@@ -24,9 +26,9 @@ const SYNTHESIS_MODEL = "gpt-5.5";
 // text reveals signals not visible in photos (e.g. "airbag deployed"
 // mentioned but not framed in the shot). Stage 2 may NOT lower severity.
 //
-// Provider: OpenAI gpt-5.5 (1M ctx flagship). Stage 3 (judge) runs on
-// Anthropic Sonnet so the grader is genuinely independent of the writer —
-// different model family, different training run, different failure modes.
+// Provider: OpenAI gpt-4o. Stage 3 (judge) runs on Anthropic Sonnet so the
+// grader is genuinely independent of the writer — different model family,
+// different training run, different failure modes.
 
 const SYNTHESIS_SYSTEM_PROMPT = `You are the synthesis pass of an automotive claims-assessment pipeline. You receive: (1) a Perception object produced by a vision stage that saw the photos but no text, (2) the agent's intake text describing the claim, and (3) vehicle metadata. You do NOT see the photos directly. You produce a draft Assessment — damage summary, severity, cost breakdown, routing, citations, rationale — and a crossCheck classification.
 
@@ -650,7 +652,7 @@ export async function runSynthesis(
   const response = await client.chat.completions.create({
     model: SYNTHESIS_MODEL,
     temperature: 0.2,
-    max_tokens: 4096,
+    max_completion_tokens: 4096,
     messages: [
       { role: "system", content: SYNTHESIS_SYSTEM_PROMPT },
       { role: "user", content: userText },

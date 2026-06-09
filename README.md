@@ -10,12 +10,12 @@ Photo upload → vision pass → cost synthesis → independent judge → determ
 [ photos + agent text claim ]
             │
             ▼
-   Stage 1 · Vision pass    OpenAI gpt-5.5  · ~2.5s · blind to agent text
+   Stage 1 · Vision pass    OpenAI gpt-4o  · ~2.5s · blind to agent text
             │
             │ Perception { damageObservations, structuralConcern,
             │              photoQualityIssue, severity (FLOOR) }
             ▼
-   Stage 2 · Synthesis      OpenAI gpt-5.5  · ~2.5s · text-only
+   Stage 2 · Synthesis      OpenAI gpt-4o  · ~2.5s · text-only
             │
             │ SynthesisOutput { detectedDamage, severity (≥ Stage 1 floor),
             │                   estimate, costBreakdown, citations, routing,

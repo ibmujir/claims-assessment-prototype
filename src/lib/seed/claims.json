@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "description": "Seeded incoming claims for the Claims AI Assessment Agent prototype. Each claim ships with a cannedAssessment blob so the demo is deterministic when DEMO_MODE=canned. In live mode, the /api/assess route ignores cannedAssessment and calls the live gpt-5.5 + claude-sonnet-4-6 pipeline on the photoUrl.",
+    "description": "Seeded incoming claims for the Claims AI Assessment Agent prototype. Each claim ships with a cannedAssessment blob so the demo is deterministic when DEMO_MODE=canned. In live mode, the /api/assess route ignores cannedAssessment and calls the live gpt-4o + claude-sonnet-4-6 pipeline on the photoUrl.",
     "production_model_voice": "Each cannedAssessment is intentionally written in the voice of a Scale-fine-tuned VLM trained on the carrier's historical claims corpus — citing regional labor rates, OEM parts catalogs, vehicle-specific comparable claim cohorts, and carrier policy rules. A general-purpose VLM (Claude, GPT-5.5) would not produce assessments shaped like this out of the box. The shape signals what the V1 production model feels like, not what V0 prototyping looks like. See Product PRD §7 (Production path and the data moat) for why this matters: the V1 model is the artifact of a Scale data engagement that runs before the workbench ships.",
     "image_setup": "Place matching photos in /public/claims/ — filenames are referenced in photoUrl. Source from Unsplash/Pexels (search: 'car damage', 'bumper scratch', 'fender bender', 'truck front damage', 'car at night dark').",
     "routing_spectrum": [

@@ -13,7 +13,7 @@ type Props = {
 };
 
 // Indicative progress phases mapped to the 3-stage pipeline. Timings are
-// tuned for live-mode wall-clock (~6-9s end-to-end across the gpt-5.5 +
+// tuned for live-mode wall-clock (~6-9s end-to-end across the gpt-4o +
 // claude-sonnet-4-6 pipeline); if the
 // response lands sooner we jump straight to "Done" and refresh.
 const PHASES: { atMs: number; label: string }[] = [

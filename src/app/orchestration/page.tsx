@@ -18,7 +18,7 @@ const STAGES: Stage[] = [
     inputs: "Photos only",
     output: "Perception · severity floor",
     budget: "~2.5s",
-    model: "gpt-5.5",
+    model: "gpt-4o",
     provider: "openai",
     tone: "vision",
   },
@@ -29,7 +29,7 @@ const STAGES: Stage[] = [
     inputs: "Perception + agent text",
     output: "Cost breakdown · routing · crossCheck",
     budget: "~2.5s",
-    model: "gpt-5.5",
+    model: "gpt-4o",
     provider: "openai",
     tone: "text",
   },
@@ -97,7 +97,7 @@ const KEY_MOVES: { headline: string; detail: string }[] = [
   {
     headline: "The grader is in a different family",
     detail:
-      "Stages 1 + 2 run on OpenAI gpt-5.5. Stage 3 runs on Anthropic claude-sonnet-4-6. Different training run, different failure modes — not a same-family compromise.",
+      "Stages 1 + 2 run on OpenAI gpt-4o. Stage 3 runs on Anthropic claude-sonnet-4-6. Different training run, different failure modes — not a same-family compromise.",
   },
   {
     headline: "Reasoning before verdict",
@@ -117,7 +117,7 @@ const KEY_MOVES: { headline: string; detail: string }[] = [
 ];
 
 const V1_UPGRADES: string[] = [
-  "Carrier-tuned VLM replaces general gpt-5.5 for Stage 1 — smaller, faster, day-one accuracy on this carrier's vehicle mix.",
+  "Carrier-tuned VLM replaces general gpt-4o for Stage 1 — smaller, faster, day-one accuracy on this carrier's vehicle mix.",
   "RAG retrieval grounds Stage 2 cost citations against the carrier's settled-claims corpus instead of carrier-corpus-styled hallucinations.",
   "Rubric-tuned judge ensemble (≥2 voters, possibly a third family) replaces the single cross-family judge for high-stakes claims.",
   "Autonomy matrix routes per claim type, earned against measured accuracy — not a global toggle.",

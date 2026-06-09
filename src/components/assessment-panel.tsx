@@ -236,7 +236,7 @@ function IdleView({ mode, onRun }: { mode: Mode; onRun: () => void }) {
           </>
         ) : (
           <>
-            Live mode runs the 3-stage pipeline: gpt-5.5 vision + synthesis
+            Live mode runs the 3-stage pipeline: gpt-4o vision + synthesis
             (OpenAI) graded by claude-sonnet-4-6 (Anthropic), a stand-in for the
             V1 fine-tune. Requires{" "}
             <code className="rounded bg-slate-100 px-1">OPENAI_API_KEY</code>,{" "}

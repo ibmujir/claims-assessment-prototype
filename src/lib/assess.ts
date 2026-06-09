@@ -28,9 +28,9 @@ export async function runCanned(claim: Claim): Promise<Assessment> {
 
 // ── runLive: 3-stage orchestrator ───────────────────────────────────────────
 //
-// Stage 1 PERCEPTION (OpenAI gpt-5.5, vision, ~2.5s)
+// Stage 1 PERCEPTION (OpenAI gpt-4o, vision, ~2.5s)
 //   blind to text → Perception (severity floor for downstream)
-// Stage 2 SYNTHESIS  (OpenAI gpt-5.5, text, ~2.5s)
+// Stage 2 SYNTHESIS  (OpenAI gpt-4o, text, ~2.5s)
 //   perception + agent text → synthesis + crossCheck
 // Stage 3 JUDGE      (Anthropic claude-sonnet-4-6, text, ~1.5s)
 //   perception + synthesis → 4-dim eval (cross-family judge)

@@ -16,11 +16,15 @@ export type { Perception } from "./types";
 // as a FLOOR for Stage 2 (synthesis can escalate severity on text signals like
 // "airbag deployed", but cannot lower it).
 //
-// Provider: OpenAI gpt-5.5 (vision-capable flagship, 1M ctx, Dec 2025 cutoff).
-// Stage 3 (judge) runs on a different model family (Anthropic Sonnet) so the
-// grader is structurally independent of the writer.
+// Provider: OpenAI gpt-4o (vision-capable, proven structured outputs +
+// json_schema strict + temperature support). We initially used gpt-5.5 but
+// hit the reasoning-token tradeoff — gpt-5 family consumes max_completion_tokens
+// for internal reasoning before producing output, leaving content empty.
+// gpt-4o is faster, cheaper, and reliable for this V0 prototype. Stage 3
+// runs on a different model family (Anthropic Sonnet) so the grader is
+// structurally independent of the writer regardless.
 
-const PERCEPTION_MODEL = "gpt-5.5";
+const PERCEPTION_MODEL = "gpt-4o";
 
 const PERCEPTION_SYSTEM_PROMPT = `You are the vision pass of an automotive claims-assessment pipeline. Your only input is photographs of a damaged vehicle. You produce a structured perception report — observable damage and a severity classification — that downstream stages use as ground truth.
 
@@ -213,7 +217,7 @@ export async function runPerception(
   const response = await client.chat.completions.create({
     model: PERCEPTION_MODEL,
     temperature: 0.2,
-    max_tokens: 1024,
+    max_completion_tokens: 1024,
     messages: [
       { role: "system", content: PERCEPTION_SYSTEM_PROMPT },
       {
